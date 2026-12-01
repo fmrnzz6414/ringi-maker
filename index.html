@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- セキュリティ設定：外部との通信・外部ファイルの読み込みをすべて禁止しています -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>かんたん稟議メーカー</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--text:#1d2330;--muted:#667085;--line:#e3e6eb;--head:#f0f2f5;
+  --accent:#2f6fed;--accent-soft:#e8effd;--danger:#d92d20;--danger-soft:#fdecea;--warn:#9a5b00;--warn-bg:#fff6e5;--good:#15803d;--good-soft:#e7f6ec;--radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#111418;--card:#1a1f26;--text:#e8eaed;--muted:#9aa4b2;--line:#2b323c;--head:#222833;
+  --accent:#6b9bff;--accent-soft:#1e2a44;--danger:#ff6b5e;--danger-soft:#3a1d1a;--warn:#ffcf7a;--warn-bg:#3a2c10;--good:#4ade80;--good-soft:#16301f}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1320px;margin:0 auto;padding:10px 16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:18px;margin:0;font-weight:700;background:none;border:none;color:var(--text);cursor:pointer;padding:0}
+.secure{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.tab{border:0;background:none;padding:7px 12px;border-radius:8px;color:var(--muted);font:inherit;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{padding-bottom:40px;min-height:70vh}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:15px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+.muted{color:var(--muted)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+.okbox{background:var(--good-soft);color:var(--good);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+.errbox{background:var(--danger-soft);color:var(--danger);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+.note{font-size:13px;color:var(--muted);background:var(--head);border-radius:8px;padding:8px 10px;margin:8px 0}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.big{padding:10px 18px;font-size:16px;font-weight:600}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--bg)}
+.btn.danger{color:var(--danger)}
+.btn.dangerfill{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+textarea{width:100%;resize:vertical}
+input[type=checkbox],input[type=radio]{width:auto}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Yu Gothic UI",monospace;font-size:13.5px;line-height:1.65}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field>span,.flabel{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.field input[type=text],.field input[type=date],.field select{width:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){ .grid3{grid-template-columns:1fr} }
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--text);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:14px;text-align:left}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill small{display:block;font-size:11.5px;opacity:.8}
+.pill.mini{padding:2px 9px;font-size:12.5px}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--head);color:var(--muted);font-weight:500;white-space:nowrap}
+.badge.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.badge.bad{background:var(--danger-soft);color:var(--danger);font-weight:600}
+.badge.good{background:var(--good-soft);color:var(--good);font-weight:600}
+.badge.warnb{background:var(--warn-bg);color:var(--warn);font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.92fr);gap:16px;align-items:start}
+.side{position:sticky;top:62px;max-height:calc(100vh - 72px);overflow:auto}
+.layout2{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){ .layout,.layout2{grid-template-columns:1fr} .side{position:static;max-height:none} }
+.preview{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.75;overflow-wrap:anywhere;font-size:14px}
+.preview .v{background:var(--accent-soft);color:var(--accent);border-radius:3px}
+.preview .miss{background:var(--danger-soft);color:var(--danger);border-radius:3px;font-weight:600}
+.outsec{margin-top:12px}
+.outsec .fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.outsec .fh b{font-size:13.5px}
+.crow{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 10px;cursor:pointer;margin-top:6px}
+.crow:hover{border-color:var(--accent)}
+.crow.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.crow.auto{border-color:var(--good);background:var(--good-soft);box-shadow:0 0 0 1px var(--good) inset}
+.crow.cand{border-color:var(--warn);border-style:dashed}
+.crow .c1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crow .c2{font-size:13.5px}
+.crow .c3{font-size:12.5px;color:var(--muted)}
+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+.tlist{display:flex;flex-direction:column;gap:6px}
+.titem{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;width:100%}
+.titem:hover{border-color:var(--accent)}
+.titem[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.titem .nm{font-weight:600;display:block;overflow-wrap:anywhere}
+.titem small{color:var(--muted)}
+.locked{border-style:dashed;opacity:.9}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+table.t th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
+table.t tr.w td{background:var(--warn-bg)}
+.tablewrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:14px}
+body.dragging .drop{border-color:var(--accent);background:var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:2px 9px;border-radius:999px;cursor:pointer;font-size:12.5px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.auto{border-style:dashed;color:var(--muted)}
+.grp{margin-top:12px}
+.grp>b{font-size:14px}
+.rrow{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:var(--bg)}
+.rrow .tx{flex:1;font-size:13.5px;overflow-wrap:anywhere}
+.rrow.bad{border-color:var(--warn)}
+.diffv{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);overflow-wrap:anywhere}
+.diffv .dl{white-space:pre-wrap;padding:1px 4px;border-radius:3px}
+.diffv .dl.add{background:var(--good-soft);color:var(--good)}
+.diffv .dl.del{background:var(--danger-soft);color:var(--danger);text-decoration:line-through}
+.diffv .dl.gap{color:var(--muted);font-style:italic}
+.diffv ins{background:var(--good-soft);color:var(--good);text-decoration:none;font-weight:600}
+.diffv del{background:var(--danger-soft);color:var(--danger)}
+.chg{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.chg div{overflow-wrap:anywhere}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:2px 0}
+.checklist input{margin-top:5px}
+.hist{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hist .tx{flex:1 1 260px;overflow-wrap:anywhere}
+#banner .bar{background:var(--warn-bg);color:var(--warn);font-size:13.5px}
+#banner .bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 16px}
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
+.modal.wide{width:min(860px,100%)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:16px}
+footer a{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.steps div{background:var(--head);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.steps b{display:block;font-size:14.5px;margin-bottom:2px}
+@media (max-width:700px){ .steps{grid-template-columns:1fr} .tabs{margin-left:0;width:100%} .tab{flex:1;padding:7px 6px} }
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <button class="logo" id="logo" type="button">📝 かんたん稟議メーカー</button>
+  <span class="secure">🔒 外部通信なし・どこにも送信しません</span>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <button class="btn small" id="btn-settings" type="button">⚙ 設定・共有</button>
+</div></header>
+<div id="banner"></div>
+<main class="wrap" id="app"></main>
+<footer id="foot"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+<script>
+(() => {
+'use strict';
+const PROMO = { url: '', label: '高機能版はこちら' };
+const VERSION = '1.0.0';
+const KEY='ringi-maker:v1';          // 決裁基準表・ひな形・段落部品・起案記録（保存先は設定で切り替え）
+const KEY_PREF='ringi-maker:pref';   // 保存先の設定だけ（業務データは入りません）
+const KEY_DRAFT='ringi-maker:draft'; // 書きかけの起案（タブを閉じると消えます）
+const KEY_DIRTY='ringi-maker:dirty';
+
+/* ===== 共通部品 ===== */
+function h(tag, attrs, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className=v; else if(k==='style') el.style.cssText=v;
+    else if(k==='value') el.value=v; else if(k==='checked') el.checked=!!v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v===true?'':v);
+  }
+  for(const k of kids.flat(Infinity)){ if(k==null || k===false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+// null・false を除いて中身を入れ替える（replaceChildren に null を渡すと「null」と表示されるため）
+function put(el, ...kids){ el.replaceChildren(...kids.flat(Infinity).filter(x=>x!=null && x!==false)); }
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600); }
+function downloadBlob(name, blob){ const a=h('a',{href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }
+function download(name, text, type){ downloadBlob(name, new Blob([text],{type})); }
+async function copyText(text, msg){
+  try{ await navigator.clipboard.writeText(text); toast(msg||'コピーしました'); return true; }catch(e){}
+  const ta=h('textarea',{style:'position:fixed;left:-9999px'}); ta.value=text; document.body.append(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove(); toast(ok?(msg||'コピーしました'):'コピーできませんでした。手動で選択してコピーしてください'); return ok;
+}
+function lsGet(k, def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function ssGet(k, def){ try{ const v=sessionStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
+function ssSet(k, v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{ const d=new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+function fmtTs(ts){ const d=new Date(ts); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+function zen2han(t){ return String(t??'').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' '); }
+const splitList=s=>String(s||'').split(/\s*(?:[、,，\/／・\n]|→|⇒)\s*/).map(x=>x.trim()).filter(Boolean);
+const safeName=s=>String(s||'稟議').replace(/[\\/:*?"<>|\r\n]/g,'_').slice(0,50);
+function modal(build, onDismiss, wide){
+  const root=document.getElementById('modal-root');
+  let done=false;
+  const close=()=>{ if(done) return; done=true; back.remove(); document.removeEventListener('keydown',onKey); };
+  const onKey=e=>{ if(e.key==='Escape' && root.lastElementChild===back){ close(); onDismiss&&onDismiss(); } };
+  const box=h('div',{class:'modal'+(wide?' wide':''), role:'dialog', 'aria-modal':'true'});
+  const back=h('div',{class:'modal-back', onclick:e=>{ if(e.target===back){ close(); onDismiss&&onDismiss(); } }}, box);
+  box.append(...[build(close)].flat().filter(Boolean));
+  root.append(back); document.addEventListener('keydown',onKey);
+  const f=box.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,button.primary'); if(f) setTimeout(()=>f.focus(),30);
+  return close;
+}
+function ask(msg, opt={}){
+  return new Promise(res=>{
+    modal(close=>[
+      opt.title?h('h2',{},opt.title):null,
+      h('p',{style:'white-space:pre-wrap;margin:0 0 16px'}, msg),
+      h('div',{class:'row', style:'justify-content:flex-end'},
+        opt.noCancel?null:h('button',{class:'btn', onclick:()=>{ close(); res(false); }}, opt.cancel||'キャンセル'),
+        h('button',{class:'btn '+(opt.danger?'dangerfill':'primary'), onclick:()=>{ close(); res(true); }}, opt.ok||'OK'))
+    ], ()=>res(false));
+  });
+}
+function choose(msg, options, title){
+  return new Promise(res=>{
+    modal(close=>[
+      title?h('h2',{},title):null,
+      h('p',{style:'white-space:pre-wrap;margin:0 0 16px'}, msg),
+      h('div',{class:'row', style:'justify-content:flex-end'},
+        h('button',{class:'btn', onclick:()=>{ close(); res(null); }},'キャンセル'),
+        ...options.map(([k,l,cls])=>h('button',{class:'btn '+(cls||''), onclick:()=>{ close(); res(k); }}, l)))
+    ], ()=>res(null));
+  });
+}
+function askText(title, value, opt={}){
+  return new Promise(res=>{
+    const inp=opt.area ? h('textarea',{rows:String(opt.rows||4), value:value||''}) : h('input',{type:'text', value:value||'', maxlength:opt.max?String(opt.max):null, style:'width:100%'});
+    const go=()=>{ close(); res(inp.value); };
+    let close;
+    if(!opt.area) inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); go(); } });
+    close=modal(c=>[
+      h('h2',{},title), opt.hint?h('p',{class:'hint'},opt.hint):null, inp,
+      h('div',{class:'row', style:'justify-content:flex-end;margin-top:14px'},
+        h('button',{class:'btn', onclick:()=>{ c(); res(null); }},'キャンセル'),
+        h('button',{class:'btn primary', onclick:go}, opt.ok||'OK'))
+    ], ()=>res(null));
+  });
+}
+function pills(options, value, onChange, cls){
+  const wrap=h('div',{class:'pills'});
+  for(const [k,l,sub] of options){
+    const b=h('button',{type:'button', class:'pill'+(cls?' '+cls:''), 'aria-pressed':String(value===k), onclick:()=>{ wrap.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); onChange(k); }}, l, sub?h('small',{},sub):null);
+    wrap.append(b);
+  }
+  return wrap;
+}
+function csvCell(v){
+  if(v==null) return '';
+  if(typeof v==='number') return String(v);
+  v=String(v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v;   // Excelで数式として実行されないように
+  return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+}
+const toCSV=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+
+/* ===== 金額・日付 ===== */
+const KD={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'壱':1,'弐':2,'参':3};
+const KU={'十':10,'拾':10,'百':100,'千':1000};
+const KB={'万':1e4,'萬':1e4,'億':1e8,'兆':1e12};
+// 「120万」「1億2,000万円」「五百万円」「500千円」などを数値にする
+function parseJaNumber(str){
+  const s=zen2han(str).replace(/[,，円¥￥\s]/g,'');
+  if(/^\d+(\.\d+)?e[+-]?\d+$/i.test(s)) return Math.round(Number(s));
+  let total=0, sec=0, num=null, buf='', any=false;
+  const flush=()=>{ if(buf){ num=parseFloat(buf); buf=''; } };
+  for(const ch of s){
+    if(/[0-9.]/.test(ch)){ buf+=ch; any=true; continue; }
+    flush();
+    if(ch in KD){ num=KD[ch]; any=true; }
+    else if(ch in KU){ sec+=(num==null?1:num)*KU[ch]; num=null; any=true; }
+    else if(ch in KB){ total+=(sec+(num??0))*KB[ch]; sec=0; num=null; any=true; }
+    else return null;
+  }
+  flush();
+  if(!any || !Number.isFinite(total+sec+(num??0))) return null;
+  return Math.round(total+sec+(num??0));
+}
+function parseMoney(raw){
+  if(raw==null) return null;
+  const s=zen2han(raw).replace(/[^0-9.〇一二三四五六七八九十百千万億兆壱弐参拾萬eE+\-]/g,'');
+  if(!s || !/[0-9〇一二三四五六七八九十百千]/.test(s)) return null;
+  const n=parseJaNumber(s.replace(/^[+\-]/,''));
+  return n==null?null:n;
+}
+const yen=n=>n.toLocaleString('ja-JP')+'円';
+// 1,000万円・1億2,000万円 のような短い表記
+function yenShort(n){
+  if(n==null) return '';
+  if(n>=1e8 && n%1e4===0){ const oku=Math.floor(n/1e8), man=(n%1e8)/1e4; return `${oku.toLocaleString()}億${man?man.toLocaleString()+'万':''}円`; }
+  if(n>=1e4 && n%1e4===0) return `${(n/1e4).toLocaleString()}万円`;
+  return yen(n);
+}
+function toKanji(n, daiji){
+  if(n===0) return daiji?'零':'〇';
+  const D=daiji?['','壱','弐','参','四','五','六','七','八','九']:['','一','二','三','四','五','六','七','八','九'];
+  const U=daiji?['','拾','百','千']:['','十','百','千'], B=['','万','億','兆'];
+  let s='', g=0;
+  while(n>0){
+    const part=n%10000; n=Math.floor(n/10000);
+    if(part){
+      let t=''; const ds=String(part).padStart(4,'0').split('').map(Number);
+      ds.forEach((d,i)=>{ const u=3-i; if(!d) return; t+=(d===1 && u>0 && !daiji ? '' : D[d])+U[u]; });
+      s=t+B[g]+s;
+    }
+    g++;
+  }
+  return s;
+}
+const taxRate=()=>Math.max(0,Number(DB.settings.tax)||0);
+const exOf=n=>Math.floor(n*100/(100+taxRate())+1e-6);
+const inOf=n=>Math.floor(n*(100+taxRate())/100+1e-6);
+function fmtMoney(n, fmt, basis){
+  const ex = basis==='in' ? exOf(n) : n, inc = basis==='in' ? n : inOf(n);
+  switch(fmt){
+    case '税込': return yen(inc);
+    case '税抜': return yen(ex);
+    case '消費税': return yen(inc-ex);
+    case '万円': return n%1e4===0 ? yenShort(n) : `${(n/1e4).toLocaleString('ja-JP',{maximumFractionDigits:2})}万円`;
+    case '漢数字': return toKanji(n,false)+'円';
+    case '大字': return '金'+toKanji(n,true)+'円也';
+    case '数字': return String(n);
+    default: return yen(n);
+  }
+}
+function parseDate(v){
+  const m=zen2han(v).match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); if(!m) return null;
+  const d=new Date(+m[1],+m[2]-1,+m[3]); return isNaN(d)?null:d;
+}
+function fmtDate(v, fmt){
+  const d=parseDate(v); if(!d) return String(v||'');
+  const y=d.getFullYear(), m=d.getMonth()+1, dd=d.getDate();
+  if(fmt==='スラッシュ') return `${y}/${pad2(m)}/${pad2(dd)}`;
+  if(fmt==='和暦'){
+    const ymd=y*10000+m*100+dd;
+    const era = ymd>=20190501 ? ['令和',2018] : ymd>=19890108 ? ['平成',1988] : ['昭和',1925];
+    const ny=y-era[1]; return `${era[0]}${ny===1?'元':ny}年${m}月${dd}日`;
+  }
+  if(fmt==='曜日') return `${y}年${m}月${dd}日（${'日月火水木金土'[d.getDay()]}）`;
+  return `${y}年${m}月${dd}日`;
+}
+function toISO(v){ const d=parseDate(v); return d?`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`:''; }
+
+/* ===== 金額帯（決裁基準の範囲） ===== */
+// 戻り値：{min, max, minOp:'ge'|'gt', maxOp:'lt'|'le', ok, loose}
+function parseRange(raw, mult=1){
+  const t=zen2han(raw).replace(/\s/g,'').replace(/[，]/g,',');
+  const res={min:null, max:null, minOp:'ge', maxOp:'lt', ok:true, loose:false};
+  if(!t || /^[-ー－―]$/.test(t) || /金額(?:に)?(?:よらない|よらず|かかわらず|問わず)|全額|すべて|全て|一律|制限なし|上限なし|不問|^なし$/.test(t)) return res;
+  const re=/[0-9.,〇一二三四五六七八九十百千万億兆]+円?/g; const nums=[];
+  for(const m of t.matchAll(re)){
+    const chunk=m[0];
+    if(!/[0-9〇一二三四五六七八九十百千]/.test(chunk)) continue;
+    let v=parseJaNumber(chunk.replace(/円$/,'').replace(/,/g,''));
+    if(v==null) continue;
+    if(/^[0-9.,]+$/.test(chunk)) v=Math.round(v*mult);
+    nums.push({v, after:t.slice(m.index+chunk.length, m.index+chunk.length+4), before:t.slice(Math.max(0,m.index-1), m.index)});
+  }
+  if(!nums.length) return {...res, ok:false};
+  const isGt=a=>/^(超|を超え|超え)/.test(a), isGe=a=>/^以上/.test(a), isLe=a=>/^(以下|まで)/.test(a), isLt=a=>/^未満/.test(a);
+  if(nums.length>=2){
+    const a=nums[0], b=nums[1];
+    res.min=a.v; res.minOp=isGt(a.after)?'gt':'ge';
+    res.max=b.v;
+    if(isLt(b.after)) res.maxOp='lt'; else if(isLe(b.after)) res.maxOp='le'; else { res.maxOp='le'; res.loose=true; }
+    if(!isGe(a.after) && !isGt(a.after)) res.loose=res.loose || !/^[〜~～\-－から]/.test(a.after);
+    if(res.max<res.min) return {...res, ok:false};
+    return res;
+  }
+  const a=nums[0];
+  if(isGe(a.after)){ res.min=a.v; }
+  else if(isGt(a.after)){ res.min=a.v; res.minOp='gt'; }
+  else if(isLt(a.after)){ res.max=a.v; }
+  else if(isLe(a.after)){ res.max=a.v; res.maxOp='le'; }
+  else if(/[〜~～]/.test(a.before)){ res.max=a.v; res.maxOp='le'; res.loose=true; }
+  else if(/^[〜~～\-－]|^から/.test(a.after)){ res.min=a.v; }
+  else return {...res, ok:false};
+  return res;
+}
+function bandText(r){
+  if(r.min==null && r.max==null) return '金額によらない';
+  const lo=r.min!=null?yenShort(r.min)+(r.minOp==='gt'?'超':'以上'):'';
+  const hi=r.max!=null?yenShort(r.max)+(r.maxOp==='le'?'以下':'未満'):'';
+  return lo+hi;
+}
+function inBand(r, amt){
+  if(r.min!=null && !(r.minOp==='gt' ? amt>r.min : amt>=r.min)) return false;
+  if(r.max!=null && !(r.maxOp==='le' ? amt<=r.max : amt<r.max)) return false;
+  return true;
+}
+function interval(r){ return [r.min==null?-Infinity:(r.minOp==='gt'?r.min+1:r.min), r.max==null?Infinity:(r.maxOp==='le'?r.max+1:r.max)]; }
+
+/* ===== データ ===== */
+const DEF_SENTENCE='本件は「{条項}」に基づき、{決裁者}の決裁事項です。';
+const BUILTIN=['起案日','起案者','部署','案件区分','決裁者','合議先','報告先','回付先','決裁基準','根拠条項','金額帯'];
+const BUILTIN_HINT={起案日:'起案する日',起案者:'起案者の名前',部署:'部署名',案件区分:'決裁基準の区分',決裁者:'決裁基準から自動',合議先:'決裁基準から自動（、区切り）',報告先:'決裁基準から自動',回付先:'合議先 → 決裁者 の順',決裁基準:'「本件は〜の決裁事項です」の一文',根拠条項:'決裁基準の条項',金額帯:'例：100万円以上1,000万円未満'};
+const FTYPE_LABEL={text:'文字',money:'金額',date:'日付',long:'長文',select:'選択肢'};
+const FTYPES=Object.keys(FTYPE_LABEL);
+const PART_KINDS=['目的','背景','選定理由','効果','リスク・対策','支払条件','その他'];
+const PH=/\{\{\s*([^{}|\n]{1,30}?)\s*(?:\|\s*([^{}\n]{1,10}?)\s*)?\}\}/g;
+const PH1=/\{\{[^{}\n]{1,42}\}\}/;
+const validName=n=>/^[^{}|\n]{1,30}$/.test(n) && n.trim()===n && n.length>0;
+
+const S=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const NUM=v=>Number.isFinite(v)?v:null;
+const SA=(v,n,m)=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,n).map(x=>x.slice(0,m)):[];
+function normRow(r){
+  if(!r || typeof r!=='object') return null;
+  return {id:S(r.id,40)||uid(), cat:S(r.cat,100), min:NUM(r.min), max:NUM(r.max), minOp:r.minOp==='gt'?'gt':'ge', maxOp:r.maxOp==='le'?'le':'lt',
+    approver:S(r.approver,100), route:SA(r.route,30,100), report:SA(r.report,30,100), clause:S(r.clause,300), note:S(r.note,500), chk:S(r.chk,300),
+    uses:Math.max(0,Math.floor(NUM(r.uses)||0)), last:NUM(r.last)||0, pin:r.pin===true};
+}
+function normCriteria(c){
+  c=c&&typeof c==='object'?c:{};
+  return {title:S(c.title,100), basis:c.basis==='in'?'in':'ex', sentence:S(c.sentence,300)||DEF_SENTENCE, rows:Array.isArray(c.rows)?c.rows.slice(0,2000).map(normRow).filter(Boolean):[]};
+}
+function normTpl(t){
+  if(!t || typeof t!=='object') return null;
+  const fields={};
+  if(t.fields && typeof t.fields==='object') for(const [k,v] of Object.entries(t.fields).slice(0,100)){
+    if(!v || typeof v!=='object' || !validName(k)) continue;
+    fields[k]={type:FTYPES.includes(v.type)?v.type:'text', options:S(v.options,1000), def:S(v.def,3000), hint:S(v.hint,200), tax:v.tax==='in'?'in':'ex'};
+  }
+  return {id:S(t.id,40)||uid(), name:S(t.name,100)||'ひな形', cat:S(t.cat,100), subject:S(t.subject,500), body:S(t.body,30000), fields,
+    amountField:S(t.amountField,30), checks:SA(t.checks,50,200), uses:Math.max(0,Math.floor(NUM(t.uses)||0)), last:NUM(t.last)||0, pin:t.pin===true, updated:NUM(t.updated)||Date.now()};
+}
+function normPart(p){ if(!p || typeof p!=='object' || typeof p.text!=='string') return null; return {id:S(p.id,40)||uid(), kind:S(p.kind,30)||'その他', title:S(p.title,100), text:S(p.text,5000)}; }
+function normValues(o){ const v={}; if(o && typeof o==='object') for(const [k,x] of Object.entries(o).slice(0,100)) if(validName(k) && typeof x==='string') v[k]=x.slice(0,5000); return v; }
+function normHist(x){
+  if(!x || typeof x!=='object') return null;
+  return {id:S(x.id,40)||uid(), at:NUM(x.at)||Date.now(), tplId:S(x.tplId,40), tplName:S(x.tplName,100), cat:S(x.cat,100), subject:S(x.subject,500), text:S(x.text,40000),
+    values:normValues(x.values), critId:S(x.critId,40), approver:S(x.approver,100), route:S(x.route,1000), amount:NUM(x.amount)};
+}
+function normSettings(s){ s=s&&typeof s==='object'?s:{}; const tax=Number(s.tax); return {tax:Number.isFinite(tax)&&tax>=0&&tax<=50?tax:10, drafter:S(s.drafter,60), dept:S(s.dept,100)}; }
+function normalizeDB(raw){
+  raw=raw&&typeof raw==='object'?raw:{};
+  return {criteria:normCriteria(raw.criteria), templates:(Array.isArray(raw.templates)?raw.templates:[]).slice(0,500).map(normTpl).filter(Boolean),
+    parts:(Array.isArray(raw.parts)?raw.parts:[]).slice(0,1000).map(normPart).filter(Boolean),
+    history:(Array.isArray(raw.history)?raw.history:[]).slice(0,300).map(normHist).filter(Boolean), settings:normSettings(raw.settings)};
+}
+const PREF=Object.assign({persist:'session'}, lsGet(KEY_PREF,{}));
+if(PREF.persist!=='local') PREF.persist='session';
+const store=()=>PREF.persist==='local'?localStorage:sessionStorage;
+let DB=(()=>{ try{ const raw=store().getItem(KEY); return normalizeDB(raw?JSON.parse(raw):null); }catch(e){ return normalizeDB(null); } })();
+let DIRTY=ssGet(KEY_DIRTY,false)===true;
+function saveDB(){
+  try{ store().setItem(KEY, JSON.stringify(DB)); }catch(e){ toast('保存できませんでした（保存できる容量がいっぱいの可能性があります）'); }
+  if(PREF.persist!=='local'){ DIRTY=true; ssSet(KEY_DIRTY,true); }
+  renderBanner();
+}
+const hasData=()=>DB.criteria.rows.length||DB.templates.length||DB.parts.length||DB.history.length;
+const getTpl=id=>DB.templates.find(t=>t.id===id);
+const getRow=id=>DB.criteria.rows.find(r=>r.id===id);
+function catList(){ const s=[]; for(const r of DB.criteria.rows) if(r.cat && !s.includes(r.cat)) s.push(r.cat); return s; }
+// 「よく使う」の並び：ピン留め → 使った回数 → 最近使った順
+const score=x=>(x.pin?1e9:0)+x.uses*1000+(x.last?Math.max(0,500-(Date.now()-x.last)/864e5):0);
+const byScore=(a,b)=>score(b)-score(a);
+const isFrequent=x=>x.pin || x.uses>0;
+
+/* ===== ひな形の差し込み ===== */
+function guessType(n){
+  if(/金額|費用|価格|代金|料金|予算額|単価|総額|年額|月額|見積額|額$/.test(n)) return 'money';
+  if(/日$|日付|期日|期限|開始|終了|納期/.test(n)) return 'date';
+  if(/目的|理由|背景|効果|経緯|詳細|概要|対策|リスク|説明/.test(n)) return 'long';
+  return 'text';
+}
+function phNames(text){ const out=[]; for(const m of String(text||'').matchAll(PH)){ const n=m[1].trim(); if(!BUILTIN.includes(n) && !out.includes(n)) out.push(n); } return out; }
+const fieldsOf=t=>phNames(t.subject+'\n'+t.body);
+const fdef=(t,n)=>(t && t.fields[n]) || {type:guessType(n), options:'', def:'', hint:'', tax:'ex'};
+function amountFieldOf(t){ const fs=fieldsOf(t).filter(n=>fdef(t,n).type==='money'); return fs.includes(t.amountField)?t.amountField:(fs[0]||''); }
+// 文章を「そのままの文字」「差し込んだ値」「未入力」に分ける（画面で色分けするため）
+function expand(text, ctx, depth=0){
+  const out=[]; let last=0; text=String(text||'');
+  for(const m of text.matchAll(PH)){
+    if(m.index>last) out.push({t:text.slice(last,m.index)});
+    const name=m[1].trim(), r=ctx(name,(m[2]||'').trim());
+    if(r==null || r==='') out.push({miss:name});
+    else if(depth<1 && PH1.test(r)) out.push(...expand(r,ctx,depth+1).map(x=>x.t!=null?{v:x.t}:x));
+    else out.push({v:String(r)});
+    last=m.index+m[0].length;
+  }
+  if(last<text.length) out.push({t:text.slice(last)});
+  return out;
+}
+const segText=segs=>segs.map(s=>s.t!=null?s.t:s.v!=null?s.v:`【${s.miss}】`).join('');
+const segNodes=segs=>segs.map(s=>s.t!=null?s.t:s.v!=null?h('span',{class:'v'},s.v):h('span',{class:'miss'},`【${s.miss}】`));
+function routeText(r){
+  if(!r) return '';
+  const steps=[...r.route]; if(r.approver) steps.push(`${r.approver}（決裁）`);
+  return steps.join(' → ')+(r.report.length?`　／ 報告：${r.report.join('、')}`:'');
+}
+function critSentence(r){
+  if(!r) return '';
+  let s=DB.criteria.sentence||DEF_SENTENCE;
+  if(!r.clause && s.includes('{条項}')) s='本件は、{決裁者}の決裁事項です。';
+  return s.replace(/\{(区分|金額帯|決裁者|合議先|報告先|条項|回付先)\}/g,(_,k)=>({区分:r.cat, 金額帯:bandText(r), 決裁者:r.approver||'（決裁者）', 合議先:r.route.join('、')||'なし', 報告先:r.report.join('、')||'なし', 条項:r.clause, 回付先:routeText(r)})[k]);
+}
+
+/* ===== 書きかけの起案 ===== */
+function defaults(t){ const v={}; for(const n of fieldsOf(t)){ const d=fdef(t,n).def; if(d) v[n]=d; } return v; }
+function newDraft(tplId){ const t=getTpl(tplId); return {tplId:t?t.id:'', cat:t?t.cat:'', values:t?defaults(t):{}, date:today(), drafter:DB.settings.drafter, dept:DB.settings.dept, critId:'', checks:{}, manual:null, counted:''}; }
+let D=(()=>{ const d=ssGet(KEY_DRAFT,null); if(!d || typeof d!=='object') return null;
+  return {tplId:S(d.tplId,40), cat:S(d.cat,100), values:normValues(d.values), date:S(d.date,20)||today(), drafter:S(d.drafter,60), dept:S(d.dept,100), critId:S(d.critId,40),
+    checks:d.checks&&typeof d.checks==='object'?Object.fromEntries(Object.entries(d.checks).filter(([,v])=>v===true).slice(0,60)):{},
+    manual:d.manual&&typeof d.manual==='object'?{subject:S(d.manual.subject,500), body:S(d.manual.body,40000)}:null, counted:S(d.counted,100)}; })() || newDraft(null);
+if(D.tplId && !getTpl(D.tplId) && !D.manual) D=newDraft(null);
+const saveDraft=debounce(()=>ssSet(KEY_DRAFT,D),250);
+function draftAmount(t){
+  const f=t?amountFieldOf(t):''; if(!f) return {field:'', amt:null};
+  const n=parseMoney(D.values[f]); if(n==null) return {field:f, amt:null};
+  const fb=fdef(t,f).tax, cb=DB.criteria.basis;
+  return {field:f, raw:n, amt: fb===cb ? n : (cb==='ex' ? exOf(n) : inOf(n))};
+}
+function matchRows(cat, amt){
+  const rs=DB.criteria.rows.filter(r=>r.cat===cat && !r.chk);
+  if(amt==null){ const any=rs.filter(r=>r.min==null && r.max==null); return any.length?any:(rs.length===1?rs:[]); }
+  return rs.filter(r=>inBand(r,amt));
+}
+function currentCrit(t){
+  if(D.critId){ const r=getRow(D.critId); if(r) return {row:r, how:'manual', cands:[]}; }
+  const {amt}=draftAmount(t); const m=matchRows(D.cat, amt);
+  if(m.length===1) return {row:m[0], how:'auto', cands:m};
+  return {row:null, how:m.length>1?'multi':'none', cands:m};
+}
+function makeCtx(t, r){
+  return (name, fmt)=>{
+    switch(name){
+      case '起案日': return fmtDate(D.date||today(), fmt);
+      case '起案者': return D.drafter; case '部署': return D.dept;
+      case '案件区分': return D.cat;
+      case '決裁者': return r?r.approver:'';
+      case '合議先': return r?(r.route.join('、')||'なし'):'';
+      case '報告先': return r?(r.report.join('、')||'なし'):'';
+      case '回付先': return r?routeText(r):'';
+      case '決裁基準': return r?critSentence(r):'';
+      case '根拠条項': return r?r.clause:'';
+      case '金額帯': return r?bandText(r):'';
+    }
+    const f=fdef(t,name), raw=D.values[name];
+    if(raw==null || String(raw).trim()==='') return '';
+    if(f.type==='money'){ const n=parseMoney(raw); return n==null?String(raw):fmtMoney(n, fmt, f.tax); }
+    if(f.type==='date') return fmtDate(raw, fmt);
+    return String(raw);
+  };
+}
+function buildOut(){
+  const t=getTpl(D.tplId);
+  const cr=t?currentCrit(t):{row:D.critId?getRow(D.critId):null, how:D.critId?'manual':'none', cands:[]};
+  if(D.manual){ return {t, cr, manual:true, subjectText:D.manual.subject, bodyText:D.manual.body, missing:[]}; }
+  if(!t) return null;
+  const ctx=makeCtx(t, cr.row);
+  const s=expand(t.subject,ctx), b=expand(t.body,ctx);
+  const missing=[...new Set([...s,...b].filter(x=>x.miss).map(x=>x.miss))];
+  return {t, cr, subject:s, body:b, subjectText:segText(s), bodyText:segText(b), missing};
+}
+function countUse(o){
+  const key=`${D.tplId}|${o.cr.row?o.cr.row.id:''}`;
+  if(D.counted===key) return;
+  D.counted=key; const now=Date.now();
+  if(o.t){ o.t.uses++; o.t.last=now; }
+  if(o.cr.row){ o.cr.row.uses++; o.cr.row.last=now; }
+  saveDB(); saveDraft();
+}
+
+/* ===== ファイル読み込み（Excel・CSV）：ブラウザの中だけで処理 ===== */
+function decodeText(buf){ const u8=new Uint8Array(buf); try{ return new TextDecoder('utf-8',{fatal:true}).decode(u8).replace(/^﻿/,''); }catch(e){ return new TextDecoder('shift_jis').decode(u8); } }
+function parseDelimited(text){
+  const first=text.split(/\r?\n/,1)[0]||'';
+  const delim=(first.split('\t').length>=first.split(',').length && first.includes('\t')) ? '\t' : ',';
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=c; }
+    else if(c==='"' && cell===''){ q=true; }
+    else if(c===delim){ row.push(cell); cell=''; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=c;
+  }
+  if(cell!=='' || row.length){ row.push(cell); rows.push(row); }
+  return padRows(rows);
+}
+function padRows(rows){ const max=rows.reduce((m,r)=>Math.max(m,(r||[]).length),0); return rows.map(r=>Array.from({length:max},(_,i)=>String((r||[])[i]??'').trim())); }
+async function openZip(buf){
+  const dv=new DataView(buf); let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+  if(eocd<0) throw new Error('ファイルを開けませんでした（壊れているか、パスワード付きの可能性があります）');
+  const count=dv.getUint16(eocd+10,true); let p=dv.getUint32(eocd+16,true); const files={};
+  for(let i=0;i<count;i++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nlen=dv.getUint16(p+28,true), xlen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true), lho=dv.getUint32(p+42,true);
+    files[new TextDecoder().decode(new Uint8Array(buf,p+46,nlen)).toLowerCase()]={method,csize,lho};
+    p+=46+nlen+xlen+clen;
+  }
+  return async name=>{
+    const f=files[String(name).toLowerCase()]; if(!f) return null;
+    const start=f.lho+30+dv.getUint16(f.lho+26,true)+dv.getUint16(f.lho+28,true);
+    const data=new Uint8Array(buf,start,f.csize);
+    if(f.method===0) return new TextDecoder().decode(data);
+    if(f.method===8){ const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new TextDecoder().decode(await new Response(st).arrayBuffer()); }
+    throw new Error('未対応の圧縮形式です');
+  };
+}
+const xml=t=>new DOMParser().parseFromString(t||'<x/>','application/xml');
+const tags=(node,name)=>[...node.getElementsByTagNameNS('*',name)];
+const RELNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const rid=el=>el.getAttribute('r:id')||el.getAttributeNS(RELNS,'id');
+function colName(i){ let s=''; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+function colIdx(ref){ const m=String(ref).match(/^([A-Z]+)/i); if(!m) return 0; let n=0; for(const ch of m[1].toUpperCase()) n=n*26+(ch.charCodeAt(0)-64); return n-1; }
+async function readXlsx(buf){
+  const read=await openZip(buf);
+  const wb=xml(await read('xl/workbook.xml')), rels=xml(await read('xl/_rels/workbook.xml.rels'));
+  const rmap={}; for(const r of tags(rels,'Relationship')) rmap[r.getAttribute('Id')]=r.getAttribute('Target');
+  const ssx=await read('xl/sharedStrings.xml');
+  const ss=ssx?tags(xml(ssx),'si').map(si=>tags(si,'t').filter(t=>!(t.parentNode&&t.parentNode.localName==='rPh')).map(t=>t.textContent).join('')):[];
+  const sheets=[];
+  for(const s of tags(wb,'sheet')){
+    const t=rmap[rid(s)]; if(!t) continue;
+    const path=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');
+    const sx=await read(path); if(!sx) continue;
+    const doc=xml(sx), rows=[];
+    for(const r of tags(doc,'row')){
+      const ri=Number(r.getAttribute('r'))-1; const arr=[]; let ci=0;
+      for(const c of [...r.children].filter(x=>x.localName==='c')){
+        const ref=c.getAttribute('r'); if(ref) ci=colIdx(ref);
+        const tt=c.getAttribute('t'); const vEl=[...c.children].find(x=>x.localName==='v'); let v='';
+        if(tt==='s') v=ss[Number(vEl?vEl.textContent:-1)]??'';
+        else if(tt==='inlineStr') v=tags(c,'t').map(x=>x.textContent).join('');
+        else if(tt==='b') v=vEl&&vEl.textContent==='1'?'TRUE':'FALSE';
+        else v=vEl?vEl.textContent:'';
+        arr[ci]=String(v); ci++;
+      }
+      rows[Number.isFinite(ri)&&ri>=0?ri:rows.length]=arr;
+      if(rows.length>5000) break;
+    }
+    // 結合セル：左上の値を、結合された範囲のすべてのセルに入れる
+    for(const mc of tags(doc,'mergeCell')){
+      const m=/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i.exec(mc.getAttribute('ref')||''); if(!m) continue;
+      const c1=colIdx(m[1]), r1=+m[2]-1, c2=colIdx(m[3]), r2=+m[4]-1;
+      if(r2<r1 || c2<c1 || (r2-r1+1)*(c2-c1+1)>5000) continue;
+      const v=(rows[r1]||[])[c1]??'';
+      for(let r=r1;r<=r2;r++){ rows[r]=rows[r]||[]; for(let c=c1;c<=c2;c++) if(r!==r1||c!==c1) rows[r][c]=v; }
+    }
+    for(let i=0;i<rows.length;i++) if(!rows[i]) rows[i]=[];
+    sheets.push({name:s.getAttribute('name')||`Sheet${sheets.length+1}`, rows:padRows(rows)});
+  }
+  if(!sheets.length) throw new Error('シートが見つかりませんでした');
+  return sheets;
+}
+async function loadTableFile(file){
+  if(file.size>20*1024*1024) throw new Error('ファイルが大きすぎます（20MBまで）');
+  const buf=await file.arrayBuffer();
+  if(/\.(xlsx|xlsm)$/i.test(file.name)) return await readXlsx(buf);
+  if(/\.(csv|tsv|txt)$/i.test(file.name)) return [{name:file.name.replace(/\.[^.]+$/,''), rows:parseDelimited(decodeText(buf))}];
+  if(/\.xls$/i.test(file.name)) throw new Error('古い形式（.xls）は読み込めません。Excelで「名前を付けて保存」から .xlsx で保存し直してください');
+  if(/\.pdf$/i.test(file.name)) throw new Error('PDFはこのページでは読み取れません。下の「PDFの基準表はAIで表にする」を使ってください');
+  throw new Error('Excel（.xlsx）かCSVファイルを選んでください');
+}
+
+/* ===== 決裁基準表の取り込み ===== */
+const MARKS_DEF={dec:'◎,●,決,決裁,承認,承', con:'○,〇,合,合議,協議,審査,審', rep:'△,▲,報,報告'};
+const HEADER_KW=/区分|案件|事項|種類|金額|決裁|合議|協議|条項|根拠|備考|項目|社長|部長|課長|本部長|役員|取締役|承認|報告/;
+const MAP_KEYS=[['cat','区分（案件の種類）'],['cat2','区分の2つ目（細目・任意）'],['band','金額帯（1列に「〜以上〜未満」）'],['min','金額の下限（以上）'],['max','金額の上限（未満）'],['approver','決裁者'],['route','合議先'],['report','報告先'],['clause','根拠条項'],['note','備考']];
+const MAP_RE=[['approver',/決裁者|決裁権者|承認者|権限者|決定者/],['route',/合議|協議|審査|経由|回付/],['report',/報告/],['note',/備考|注記|補足|注意/],['clause',/条項|根拠|規程|条文|別表|項番|番号|^no\.?$/i],['min',/下限/],['max',/上限/],['band',/金額|基準額|範囲|限度/],['cat',/区分|案件|事項|種類|項目|内容|分類|件名|対象/]];
+const isMarkCell=v=>/^[◎○〇●△▲□■×✓✔決承合協報審起]$|^(決裁|承認|合議|協議|報告|審査|起案)$/.test(String(v).trim());
+function autoHeader(rows){
+  const counts=rows.slice(0,20).map(r=>r.filter(Boolean).length); const max=Math.max(0,...counts);
+  let best=0, bs=-1;
+  counts.forEach((c,i)=>{ if(c<Math.max(2,Math.ceil(max*0.6))) return; const r=rows[i]; const sc=new Set(r.filter(Boolean)).size + 3*r.filter(x=>HEADER_KW.test(x)&&x.length<=12).length; if(sc>bs){ bs=sc; best=i; } });
+  return best;
+}
+function guessImport(I){
+  const sh=I.sheets[I.si]; const hdr=sh.rows[I.header]||[]; const data=sh.rows.slice(I.header+1).filter(r=>r.some(Boolean));
+  const map=Object.fromEntries(MAP_KEYS.map(([k])=>[k,-1])); const used=new Set();
+  // 役職の列（◎○△などのしるしが入っている列）
+  const roles=[];
+  hdr.forEach((x,ci)=>{ const vals=data.map(r=>r[ci]).filter(Boolean); if(vals.length && vals.filter(isMarkCell).length/vals.length>=0.6) roles.push(ci); });
+  for(const [k,re] of MAP_RE){ const ci=hdr.findIndex((x,i)=>x && !used.has(i) && !roles.includes(i) && re.test(x)); if(ci>=0){ map[k]=ci; used.add(ci); } }
+  if(map.cat<0){ const ci=hdr.findIndex((x,i)=>!used.has(i) && !roles.includes(i)); if(ci>=0){ map.cat=ci; used.add(ci); } }
+  I.map=map; I.roles=roles; I.mode=roles.length>=2?'matrix':'list';
+  const uh=[map.band,map.min,map.max].map(i=>hdr[i]||'').join(' ');
+  I.unit=/百万円/.test(uh)?1e6:/千円/.test(uh)?1e3:/万円/.test(uh)?1e4:1;
+}
+function markKind(v, marks){
+  v=String(v||'').trim(); if(!v) return '';
+  for(const k of ['dec','con','rep']) if(splitList(marks[k]).some(m=>v===m || v.startsWith(m))) return k;
+  return '';
+}
+function parseAmountCell(text, mult){
+  const t=zen2han(text).trim(); if(!t || /^[-ー－―]$/.test(t) || /なし|上限なし|制限なし/.test(t)) return null;
+  if(/^[\d.,]+$/.test(t)) return Math.round(Number(t.replace(/,/g,''))*mult);
+  if(/^[\d.]+e[+-]?\d+$/i.test(t)) return Math.round(Number(t)*mult);
+  return parseMoney(t.replace(/(以上|以下|未満|超|まで|を超え)/g,''));
+}
+function computeImport(I){
+  if(I.kind==='ai') return I.parsed;
+  const sh=I.sheets[I.si], hdr=sh.rows[I.header]||[], M=I.map, out=[];
+  const cell=(r,i)=>i>=0?String(r[i]??'').trim():'';
+  let pc='', pc2='';
+  for(const r of sh.rows.slice(I.header+1)){
+    if(!r.some(Boolean)) continue;
+    let cat=cell(r,M.cat), cat2=cell(r,M.cat2);
+    if(I.fill){ if(M.cat>=0){ if(cat){ if(cat!==pc) pc2=''; pc=cat; } else cat=pc; } if(M.cat2>=0){ if(cat2) pc2=cat2; else cat2=pc2; } }
+    const catFull=[cat,cat2].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join('／');
+    let band={min:null,max:null,minOp:'ge',maxOp:'lt',ok:true,loose:false}, bandRaw='';
+    if(M.min>=0 || M.max>=0){
+      const a=cell(r,M.min), b=cell(r,M.max); bandRaw=`${a}〜${b}`;
+      band.min=parseAmountCell(a,I.unit); band.max=parseAmountCell(b,I.unit);
+      if(/超/.test(a)) band.minOp='gt'; if(/以下|まで/.test(b)) band.maxOp='le';
+      if((a && band.min==null && !/なし|-/.test(a)) || (b && band.max==null && !/なし|-/.test(b))) band.ok=false;
+    } else if(M.band>=0){ bandRaw=cell(r,M.band); band=parseRange(bandRaw, I.unit); }
+    let approver='', route=[], report=[];
+    if(I.mode==='matrix'){
+      const dec=[];
+      for(const ci of I.roles){ const k=markKind(cell(r,ci), I.marks), role=String(hdr[ci]||`列${ci+1}`).replace(/\s+/g,''); if(k==='dec') dec.push(role); else if(k==='con') route.push(role); else if(k==='rep') report.push(role); }
+      approver=dec.join('・');
+      if(!dec.length && !route.length && !report.length) continue;
+    } else {
+      approver=cell(r,M.approver); route=splitList(cell(r,M.route)).filter(x=>!/^(なし|ー|-|－)$/.test(x)); report=splitList(cell(r,M.report)).filter(x=>!/^(なし|ー|-|－)$/.test(x));
+      if(!catFull && !approver) continue;
+      if(catFull && catFull===hdr[M.cat]) continue;
+    }
+    const w=[];
+    if(!band.ok) w.push(`金額を読み取れません（${bandRaw}）`);
+    else if(band.loose) w.push('金額の境目（以上・未満）が書かれていないため「以下」として扱います');
+    if(!approver) w.push('決裁者がありません');
+    if(!catFull) w.push('区分がありません');
+    out.push({row:normRow({id:uid(), cat:catFull.slice(0,100), min:band.ok?band.min:null, max:band.ok?band.max:null, minOp:band.minOp, maxOp:band.maxOp, approver, route, report, clause:cell(r,M.clause), note:cell(r,M.note), chk:band.ok?'':`金額を読み取れませんでした（${bandRaw}）`}), w});
+    if(out.length>=2000) break;
+  }
+  return out;
+}
+const AI_PROMPT=['# 依頼','添付した決裁基準表（職務権限規程・決裁権限表など）の内容を、下の「出力形式」で書き出してください。','',
+  '# ルール','- 「案件の種類 × 金額帯」の組み合わせ1つを1行にする',
+  '- 金額は「100万円以上500万円未満」のように、以上・未満・以下・超をはっきり書く。金額に関係なく決まる場合は「金額によらない」と書く',
+  '- 決裁者・合議先・報告先は、表に書かれている役職名・部署名をそのまま使う。複数のときは「、」で区切り、回付する順に並べる',
+  '- 根拠条項は、規程名と条・別表・項目の番号を書く（表に書かれている場合）',
+  '- 表に書かれていないことは推測しない。読み取れない箇所は「備考」に「要確認」と書く',
+  '- 区分の名前は、表の言葉をそのまま使う（大分類と小分類がある場合は「大分類／小分類」）','',
+  '# 出力形式（この形式の行だけを出力してください。前置きや説明は不要です）','【決裁基準】',
+  '- 区分：… ｜ 金額：… ｜ 決裁者：… ｜ 合議：… ｜ 報告：… ｜ 条項：… ｜ 備考：…'].join('\n');
+const AI_KEYS=[['cat',/^(区分|案件|種類|事項)/],['band',/^(金額|金額帯|範囲)/],['approver',/^(決裁者|決裁|承認者)/],['route',/^(合議|協議)/],['report',/^報告/],['clause',/^(条項|根拠|規程)/],['note',/^(備考|注)/]];
+function parseAiText(text){
+  const out=[];
+  for(const raw of String(text||'').split(/\r?\n/)){
+    const line=raw.trim().replace(/^(?:[-・*•]\s*|\d{1,3}[.)．）]\s+)/,'').replace(/\*\*/g,'');
+    if(!/[｜|]/.test(line) || !/[：:]/.test(line)) continue;
+    const o={};
+    for(const part of line.split(/\s*[｜|]\s*/)){
+      const m=part.match(/^([^：:]{1,10})[：:]\s*(.*)$/); if(!m) continue;
+      const k=(AI_KEYS.find(([,re])=>re.test(m[1].trim()))||[])[0]; if(k) o[k]=m[2].trim();
+    }
+    if(!o.cat && !o.approver) continue;
+    const nz=v=>/^(なし|ー|-|－|…|\.\.\.)?$/.test(v||'')?'':v;
+    const band=parseRange(o.band||'');
+    const w=[]; if(!band.ok) w.push(`金額を読み取れません（${o.band}）`); else if(band.loose) w.push('金額の境目（以上・未満）が書かれていないため「以下」として扱います');
+    if(!nz(o.approver)) w.push('決裁者がありません'); if(/要確認/.test(o.note||'')) w.push('AIが「要確認」としています');
+    out.push({row:normRow({id:uid(), cat:nz(o.cat), min:band.ok?band.min:null, max:band.ok?band.max:null, minOp:band.minOp, maxOp:band.maxOp, approver:nz(o.approver), route:splitList(nz(o.route)), report:splitList(nz(o.report)), clause:nz(o.clause), note:nz(o.note), chk:band.ok?'':`金額を読み取れませんでした（${o.band||''}）`}), w});
+  }
+  return out;
+}
+// Markdownの表（| a | b |）を行列にする
+function parseMdTable(text){
+  const lines=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(l=>/^\|.*\|$/.test(l) && !/^\|[\s:|-]+\|$/.test(l));
+  return lines.length>=2 ? padRows(lines.map(l=>l.slice(1,-1).split('|').map(x=>x.trim()))) : null;
+}
+
+/* ===== 差分 ===== */
+function lcs(a,b){
+  const n=a.length, m=b.length; if(n*m>2500000) return null;
+  const dp=Array.from({length:n+1},()=>new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ops=[]; let i=0,j=0;
+  while(i<n && j<m){ if(a[i]===b[j]){ ops.push(['=',a[i]]); i++; j++; } else if(dp[i+1][j]>=dp[i][j+1]){ ops.push(['-',a[i]]); i++; } else { ops.push(['+',b[j]]); j++; } }
+  while(i<n) ops.push(['-',a[i++]]); while(j<m) ops.push(['+',b[j++]]);
+  return ops;
+}
+function charLine(a,b){
+  const ops=lcs([...a],[...b]); const line=h('div',{class:'dl'});
+  if(!ops) return [h('div',{class:'dl del'},a), h('div',{class:'dl add'},b)];
+  let cur=null, buf='';
+  const flush=()=>{ if(!buf) return; line.append(cur==='='?buf:h(cur==='-'?'del':'ins',{},buf)); buf=''; };
+  for(const [op,ch] of ops){ if(op!==cur){ flush(); cur=op; } buf+=ch; }
+  flush(); return line;
+}
+function diffView(oldT, newT){
+  const box=h('div',{class:'diffv'});
+  if(oldT===newT){ box.append(h('div',{class:'dl gap'},'違いはありません')); return box; }
+  const ops=lcs(String(oldT).split('\n'), String(newT).split('\n'));
+  if(!ops){ box.append(h('div',{class:'dl gap'},'文章が長すぎるため、違いを表示できません')); return box; }
+  const items=[]; let k=0;
+  while(k<ops.length){
+    if(ops[k][0]==='='){ items.push({eq:ops[k][1]}); k++; continue; }
+    const dels=[], adds=[]; while(k<ops.length && ops[k][0]!=='='){ (ops[k][0]==='-'?dels:adds).push(ops[k][1]); k++; }
+    const p=Math.min(dels.length,adds.length);
+    for(let i=0;i<p;i++) items.push({node:charLine(dels[i],adds[i])});
+    dels.slice(p).forEach(x=>items.push({node:h('div',{class:'dl del'},x||' ')}));
+    adds.slice(p).forEach(x=>items.push({node:h('div',{class:'dl add'},x||' ')}));
+  }
+  // 同じ行が続くところは折りたたむ
+  const near=new Set(); items.forEach((x,i)=>{ if(!('eq' in x)) for(let d=-2;d<=2;d++) near.add(i+d); });
+  let skipped=0;
+  items.forEach((x,i)=>{
+    if('eq' in x && !near.has(i)){ skipped++; return; }
+    if(skipped){ box.append(h('div',{class:'dl gap'},`…（同じ行 ${skipped}行）`)); skipped=0; }
+    box.append(...[x.node||h('div',{class:'dl'},x.eq||' ')].flat());
+  });
+  if(skipped) box.append(h('div',{class:'dl gap'},`…（同じ行 ${skipped}行）`));
+  return box;
+}
+
+/* ===== 画面 ===== */
+const $app=document.getElementById('app');
+const TABS=[['draft','✍ 起案する'],['tpl','📄 ひな形'],['crit','⚖ 決裁基準表'],['hist','🕘 起案記録']];
+let VIEW={tab:'draft'};
+let IMP=null;     // 取り込み中の基準表（保存しません）
+let TE=null;      // 編集中のひな形 {w, dirty, focus}
+const UI={hq:'', critq:'', pastAi:'', shareSel:{crit:true, tpl:true, parts:true}};
+function go(tab, extra){ VIEW=Object.assign({tab}, extra||{}); render(); window.scrollTo(0,0); }
+function render(){
+  put(document.getElementById('tabs'),...TABS.map(([k,l])=>h('button',{class:'tab', role:'tab', 'aria-selected':String(VIEW.tab===k), onclick:()=>go(k)}, l, k==='tpl'&&TE&&TE.dirty?' ●':'')));
+  const v=VIEW.tab; let nodes;
+  if(v==='tpl') nodes=viewTpl(); else if(v==='crit') nodes=viewCrit(); else if(v==='hist') nodes=viewHist(); else nodes=viewDraft();
+  put($app,...[nodes].flat().filter(Boolean));
+  renderBanner();
+}
+function renderBanner(){
+  const b=document.getElementById('banner'); if(!b) return;
+  if(PREF.persist==='local' || !DIRTY || !hasData()){ put(b); return; }
+  put(b,h('div',{class:'bar'}, h('div',{class:'wrap'},
+    h('span',{},'⚠ このブラウザには保存しない設定です。タブを閉じると消えるので、終わる前にファイルに書き出してください。'),
+    h('button',{class:'btn small', onclick:()=>exportData('backup')},'⬇ 書き出す'),
+    h('button',{class:'btn small ghost', onclick:openSettings},'保存の設定'))));
+}
+
+/* --- 起案する --- */
+function viewDraft(){
+  if(!DB.templates.length && !D.manual) return welcome();
+  const t=getTpl(D.tplId);
+  const left=h('div',{}), side=h('div',{class:'side'});
+  left.append(tplPicker(t));
+  if(t){ left.append(h('div',{id:'diffbox'}), inputCard(t)); }
+  else if(D.manual) left.append(h('section',{class:'card'}, h('p',{class:'warn'},'ひな形のない起案です（起案記録から複製したもの）。右側で本文を直接直してください。')));
+  if(t || D.manual){ const cc=h('section',{class:'card', id:'critcard'}); fillCrit(cc,t); left.append(cc); }
+  const pv=h('section',{class:'card', id:'pvcard'}); fillPreview(pv); side.append(pv);
+  const db=left.querySelector('#diffbox'); if(db && t) fillDiffBox(db,t);
+  return [h('div',{class:'layout'}, left, side)];
+}
+function welcome(){
+  const fileIn=h('input',{type:'file', hidden:true, accept:'.json,application/json', onchange:e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importJSON(f); }});
+  return h('section',{class:'card'},
+    h('h2',{style:'font-size:20px'},'似たような稟議を、ひな形と決裁基準表ですばやく作る'),
+    h('p',{class:'hint'},'稟議の本文を「毎回同じ部分」と「毎回変わる項目」に分けておくと、項目を埋めるだけで本文ができます。決裁基準表を取り込んでおけば、案件の区分と金額から決裁者・回付先・根拠条項が自動で本文に入ります。'),
+    h('div',{class:'steps'},
+      h('div',{}, h('b',{},'① 決裁基準表を入れる'),'Excel・CSV・貼り付けから取り込み（PDFはAIで表にしてから）。手で入力もできます'),
+      h('div',{}, h('b',{},'② ひな形を作る'),'よく使う稟議の本文に {{取引先}} のような差し込み項目を入れておきます'),
+      h('div',{}, h('b',{},'③ 項目を埋めてコピー'),'決裁基準をクリックで選ぶだけで、回付先と根拠条項が入ります')),
+    h('div',{class:'row'},
+      h('button',{class:'btn primary big', onclick:()=>loadSample(true)},'サンプルで試してみる'),
+      h('button',{class:'btn', onclick:()=>fileIn.click()},'⬆ 共有ファイル（JSON）を読み込む'), fileIn,
+      h('button',{class:'btn', onclick:()=>go('crit')},'決裁基準表を取り込む'),
+      h('button',{class:'btn', onclick:()=>{ go('tpl'); newTpl(); }},'ひな形を作る')),
+    h('p',{class:'note'},'🔒 初期設定では、入れた内容をこのブラウザに保存しません（タブを閉じると消えます）。続きを使うときや他の人と共有するときは「⚙ 設定・共有」からファイルに書き出してください。このブラウザに保存する設定にもできます。'));
+}
+function tplPicker(t){
+  const sorted=DB.templates.slice().sort(byScore);
+  const freq=sorted.filter(isFrequent).slice(0,8);
+  const pick=id=>{ if(id===D.tplId) return; const keep={date:D.date, drafter:D.drafter, dept:D.dept}; D=Object.assign(newDraft(id), keep); saveDraft(); render(); };
+  const others=sorted.filter(x=>!freq.includes(x));
+  return h('section',{class:'card'},
+    h('div',{class:'cardhead'}, h('h3',{},'📄 ひな形を選ぶ'),
+      h('div',{class:'row'}, t?h('button',{class:'btn small', onclick:()=>{ go('tpl'); openTpl(t.id); }},'✎ このひな形を編集'):null,
+        h('button',{class:'btn small ghost', onclick:async()=>{ if(!await ask('入力した内容を消して、最初から起案しますか？',{ok:'消す'})) return; const keep={date:today(), drafter:D.drafter, dept:D.dept}; D=Object.assign(newDraft(D.tplId), keep); ssSet(KEY_DRAFT,D); render(); }},'入力を消す'))),
+    freq.length?h('div',{}, h('div',{class:'flabel', style:'margin-bottom:4px'},'よく使う'), h('div',{class:'pills'}, ...freq.map(x=>h('button',{type:'button', class:'pill', 'aria-pressed':String(x.id===D.tplId), onclick:()=>pick(x.id)}, (x.pin?'📌 ':'')+x.name, h('small',{}, `${x.cat||'区分なし'}・${x.uses}回`))))):null,
+    others.length?h('div',{style:'margin-top:10px'}, h('div',{class:'flabel', style:'margin-bottom:4px'}, freq.length?'その他のひな形':'ひな形（使うほど「よく使う」に並びます）'),
+      others.length<=6 ? h('div',{class:'pills'}, ...others.map(x=>h('button',{type:'button', class:'pill', 'aria-pressed':String(x.id===D.tplId), onclick:()=>pick(x.id)}, x.name, h('small',{}, x.cat||'区分なし'))))
+      : h('select',{style:'width:100%', onchange:e=>{ if(e.target.value) pick(e.target.value); }}, h('option',{value:''},'ひな形を選んでください'), ...others.map(x=>h('option',{value:x.id, selected:x.id===D.tplId}, `${x.name}（${x.cat||'区分なし'}）`)))):null,
+    !t && !D.manual?h('p',{class:'hint', style:'margin:10px 0 0'},'ひな形を選ぶと、入力欄が出ます。'):null);
+}
+function inputCard(t){
+  const names=fieldsOf(t); const af=amountFieldOf(t);
+  const setB=(k,v)=>{ D[k]=v; saveDraft(); refreshDraft(); };
+  const body=[h('div',{class:'grid3'},
+    h('label',{class:'field'}, h('span',{},'起案日'), h('input',{type:'date', value:toISO(D.date), oninput:e=>setB('date',e.target.value)})),
+    h('label',{class:'field'}, h('span',{},'起案者'), h('input',{type:'text', value:D.drafter, maxlength:'60', oninput:e=>setB('drafter',e.target.value)})),
+    h('label',{class:'field'}, h('span',{},'部署'), h('input',{type:'text', value:D.dept, maxlength:'100', oninput:e=>setB('dept',e.target.value)})))];
+  if(!names.length) body.push(h('p',{class:'hint'},'このひな形には差し込み項目がありません。「✎ このひな形を編集」で {{項目名}} を入れると、ここに入力欄が出ます。'));
+  for(const n of names) body.push(fieldInput(t,n,n===af));
+  return h('section',{class:'card'}, h('div',{class:'cardhead'}, h('h3',{},'✍ 項目を入れる'), h('span',{class:'hint', style:'margin:0'},'入れた内容は右側の本文に、青色で入ります')), ...body);
+}
+function fieldInput(t, n, isAmount){
+  const f=fdef(t,n); const val=D.values[n]??'';
+  const set=v=>{ D.values[n]=v; saveDraft(); refreshDraft(); };
+  let ctl, extra=null;
+  const label=h('span',{}, n, h('span',{class:'badge'}, FTYPE_LABEL[f.type]), isAmount?h('span',{class:'badge on'},'決裁基準の判定に使う'):null, f.hint?h('span',{style:'font-weight:400'}, f.hint):null);
+  if(f.type==='long'){
+    ctl=h('textarea',{rows:'3', value:val, oninput:e=>set(e.target.value)});
+    extra=h('div',{class:'row', style:'margin-top:4px'}, h('button',{type:'button', class:'btn small', onclick:()=>pickPart(n, txt=>{ ctl.value=(ctl.value.trim()?ctl.value.replace(/\s+$/,'')+'\n':'')+txt; set(ctl.value); })},'＋ 段落部品から入れる'));
+  } else if(f.type==='date'){
+    ctl=h('input',{type:'date', value:toISO(val), oninput:e=>set(e.target.value)});
+  } else if(f.type==='money'){
+    const hint=h('div',{class:'hint', style:'margin:2px 0 0'});
+    const upd=v=>{ const x=parseMoney(v); hint.textContent = x==null ? (String(v).trim()?'⚠ 金額として読めません（例：1200000、120万）':'') : `= ${yen(x)}（${f.tax==='in'?'税込':'税抜'}）　${f.tax==='in'?'税抜 '+yen(exOf(x)):'税込 '+yen(inOf(x))}　／ ${yenShort(x)}`; };
+    ctl=h('input',{type:'text', inputmode:'decimal', value:val, placeholder:'例：1200000 または 120万', oninput:e=>{ upd(e.target.value); set(e.target.value); }});
+    upd(val); extra=hint;
+  } else if(f.type==='select'){
+    const opts=String(f.options||'').split(/\s*[、,，\n]\s*/).map(x=>x.trim()).filter(Boolean);
+    ctl=h('input',{type:'text', value:val, oninput:e=>set(e.target.value)});
+    extra=opts.length?h('div',{class:'pills', style:'margin-top:4px'}, ...opts.map(o=>h('button',{type:'button', class:'pill mini', onclick:()=>{ ctl.value=o; set(o); }}, o))):null;
+  } else {
+    ctl=h('input',{type:'text', value:val, oninput:e=>set(e.target.value)});
+  }
+  return h('div',{class:'field'}, h('label',{class:'flabel'}, label), ctl, extra);
+}
+function pickPart(fieldName, onPick){
+  if(!DB.parts.length){ ask('段落部品がまだありません。「📄 ひな形」タブの「段落部品」で、よく使う段落（目的・選定理由など）を登録できます。',{noCancel:true}); return; }
+  const kinds=[...new Set(DB.parts.map(p=>p.kind))].sort((a,b)=>(fieldName.includes(b)?1:0)-(fieldName.includes(a)?1:0));
+  modal(close=>[h('h2',{},'段落部品から入れる'), h('p',{class:'hint'},'押すと、入力欄の最後に追加します。部品の中の {{項目}} も自動で差し込まれます。'),
+    ...kinds.map(k=>h('div',{class:'grp'}, h('b',{},k), ...DB.parts.filter(p=>p.kind===k).map(p=>h('button',{type:'button', class:'crow', onclick:()=>{ close(); onPick(p.text); }}, h('div',{class:'c1'}, h('b',{}, p.title||'（題名なし）')), h('div',{class:'c3', style:'white-space:pre-wrap'}, p.text.slice(0,160)+(p.text.length>160?'…':'')))))),
+    h('div',{class:'row', style:'justify-content:flex-end;margin-top:14px'}, h('button',{class:'btn', onclick:close},'閉じる'))]);
+}
+function refreshDraft(){
+  const t=getTpl(D.tplId);
+  const cc=document.getElementById('critcard'); if(cc) fillCrit(cc,t);
+  const pv=document.getElementById('pvcard'); if(pv) fillPreview(pv);
+  const db=document.getElementById('diffbox'); if(db) fillDiffBox(db,t);
+}
+function lastHistFor(tplId){ return DB.history.find(x=>x.tplId===tplId); }
+function fillDiffBox(box,t){
+  const prev=lastHistFor(t.id);
+  if(!prev){ put(box); return; }
+  const changed=[...new Set([...Object.keys(prev.values),...Object.keys(D.values)])].filter(k=>fieldsOf(t).includes(k) && (prev.values[k]||'')!==(D.values[k]||''));
+  const short=s=>{ s=String(s||'').replace(/\s+/g,' '); return s?(s.length>40?s.slice(0,40)+'…':s):'（空欄）'; };
+  put(box,h('section',{class:'card'},
+    h('div',{class:'cardhead'}, h('h3',{},'🔁 前回の同じ稟議'), h('span',{class:'hint', style:'margin:0'}, `${fmtTs(prev.at)}　${prev.subject}`)),
+    h('div',{class:'row'}, h('button',{class:'btn small', onclick:async()=>{ if(Object.values(D.values).some(v=>String(v).trim()) && !await ask('入力中の内容を、前回の内容で置き換えますか？',{ok:'置き換える'})) return; D.values={...prev.values}; D.critId=prev.critId&&getRow(prev.critId)?prev.critId:''; D.cat=prev.cat||D.cat; D.counted=''; saveDraft(); render(); toast('前回の内容を読み込みました。変わるところだけ直してください'); }},'前回の内容を読み込む'),
+      h('span',{class:'hint', style:'margin:0'}, changed.length?`前回と違う項目：${changed.length}件`:'入力は前回と同じです')),
+    changed.length?h('div',{class:'chg', style:'margin-top:8px'}, ...changed.slice(0,12).map(k=>h('div',{}, h('b',{}, k+'：'), h('span',{class:'muted'}, short(prev.values[k])), ' → ', h('span',{}, short(D.values[k]))))):null));
+}
+function critBtn(r, state){
+  return h('button',{type:'button', class:'crow '+state, title:r.chk||null, onclick:()=>{ D.critId = D.critId===r.id ? '' : r.id; if(D.critId) D.cat=r.cat; saveDraft(); refreshDraft(); }},
+    h('div',{class:'c1'}, h('b',{}, r.cat||'（区分なし）'), h('span',{class:'muted'}, bandText(r)),
+      state==='auto'?h('span',{class:'badge good'},'✓ 自動判定'):null, state==='sel'?h('span',{class:'badge on'},'✓ 選択中'):null, state==='cand'?h('span',{class:'badge warnb'},'候補'):null,
+      r.pin?h('span',{title:'ピン留め'},'📌'):null, r.chk?h('span',{class:'badge warnb'},'⚠ 要確認'):null, r.uses?h('span',{class:'badge'}, `${r.uses}回`):null),
+    h('div',{class:'c2'}, `決裁：${r.approver||'—'}`, r.route.length?`　合議：${r.route.join('、')}`:'', r.report.length?`　報告：${r.report.join('、')}`:''),
+    r.clause?h('div',{class:'c3'}, r.clause):null);
+}
+function fillCrit(box, t){
+  const rows=DB.criteria.rows;
+  const cats=catList(); if(D.cat && !cats.includes(D.cat)) cats.unshift(D.cat);
+  const am=draftAmount(t); const cr=currentCrit(t);
+  const st=r=>cr.row===r?(cr.how==='manual'?'sel':'auto'):(cr.cands.includes(r)?'cand':'');
+  let status;
+  if(!rows.length) status=h('p',{class:'warn'},'決裁基準表がまだありません。「⚖ 決裁基準表」タブで取り込むか、手で入力すると、ここで選べるようになります。');
+  else if(cr.how==='manual') status=h('div',{class:'okbox'},'✓ 選んだ基準を本文に入れています。', h('button',{class:'btn small', style:'margin-left:8px', onclick:()=>{ D.critId=''; saveDraft(); refreshDraft(); }},'自動判定に戻す'));
+  else if(cr.how==='auto') status=h('div',{class:'okbox'}, `✓ 「${D.cat}」${am.amt!=null?`・${yen(am.amt)}（${DB.criteria.basis==='in'?'税込':'税抜'}）`:''} から自動で判定しました。違う場合は下から選んでください。`);
+  else if(cr.how==='multi') status=h('p',{class:'warn'},`当てはまる基準が${cr.cands.length}件あります。どれか1つを押して選んでください。`);
+  else if(!D.cat) status=h('p',{class:'warn'},'案件区分を選ぶか、下の基準を押して選んでください。');
+  else if(am.field && am.amt==null) status=h('p',{class:'warn'},`「${am.field}」を入れると、決裁基準を自動で判定します。`);
+  else status=h('p',{class:'warn'},'当てはまる基準が見つかりません。下から選んでください。');
+  const freq=rows.filter(isFrequent).sort(byScore).slice(0,8);
+  const q=h('input',{type:'search', placeholder:'区分・決裁者・条項で探す', value:UI.critq, style:'width:100%;margin-top:6px'});
+  const list=h('div',{});
+  const fillList=()=>{
+    const s=UI.critq.trim(); const hit=r=>!s || [r.cat,r.approver,r.clause,r.route.join(' '),bandText(r)].join(' ').includes(s);
+    const rest=rows.filter(r=>!freq.includes(r) && hit(r));
+    const groups=[...new Set(rest.map(r=>r.cat))];
+    put(list,...groups.map(g=>h('div',{class:'grp'}, h('b',{}, g||'（区分なし）'), ...rest.filter(r=>r.cat===g).map(r=>critBtn(r, st(r))))), rest.length?null:h('p',{class:'hint', style:'margin-top:8px'},'当てはまる基準がありません'));
+  };
+  q.addEventListener('input',()=>{ UI.critq=q.value; fillList(); });
+  fillList();
+  const curNotInFreq=cr.row && !freq.includes(cr.row);
+  put(box,
+    h('div',{class:'cardhead'}, h('h3',{},'⚖ 決裁基準'), h('button',{class:'btn small ghost', onclick:()=>go('crit')},'基準表を見る・直す')),
+    rows.length?h('div',{class:'row', style:'align-items:flex-end'},
+      h('label',{class:'field', style:'margin:0;flex:1 1 220px'}, h('span',{},'案件区分'),
+        h('select',{onchange:e=>{ D.cat=e.target.value; D.critId=''; saveDraft(); refreshDraft(); }}, h('option',{value:''},'選んでください'), ...cats.map(c=>h('option',{value:c, selected:c===D.cat}, c)))),
+      h('div',{class:'hint', style:'margin:0 0 6px;flex:1 1 200px'}, am.field?`判定に使う金額：${am.amt!=null?yen(am.amt)+(DB.criteria.basis==='in'?'（税込）':'（税抜）'):'未入力'}（${am.field}）`:'このひな形には金額の項目がありません')):null,
+    status,
+    curNotInFreq?critBtn(cr.row, st(cr.row)):null,
+    cr.how==='multi'?h('div',{}, ...cr.cands.filter(r=>!freq.includes(r)&&r!==cr.row).map(r=>critBtn(r,'cand'))):null,
+    freq.length?h('div',{class:'grp'}, h('b',{},'よく使う基準'), ...freq.map(r=>critBtn(r, st(r)))):null,
+    rows.length?h('details',{class:'more', open:!freq.length||!!UI.critq?true:null}, h('summary',{}, freq.length?`その他の基準（${rows.length-freq.length}件）`:`すべての基準（${rows.length}件）`), q, list):null);
+}
+function fillPreview(box){
+  const o=buildOut();
+  if(!o){ put(box,h('h3',{},'📋 できあがり'), h('p',{class:'hint', style:'margin-top:8px'},'ひな形を選ぶと、ここに件名と本文ができます。')); return; }
+  const r=o.cr.row;
+  const doCopy=async(text,label,count)=>{ if(await copyText(text,`${label}をコピーしました`) && count) countUse(o); };
+  const warns=[];
+  if(o.missing.length) warns.push(`未入力：${o.missing.join('、')}`);
+  if(!r && DB.criteria.rows.length) warns.push('決裁基準が選ばれていません');
+  if(r && r.chk) warns.push(`選んだ決裁基準は要確認です（${r.chk}）`);
+  const checks=o.t?o.t.checks:[]; const unchecked=checks.filter((c,i)=>!D.checks[i]);
+  const prev=o.t?lastHistFor(o.t.id):null;
+  let subjEl, bodyEl;
+  if(o.manual){
+    subjEl=h('input',{type:'text', value:D.manual.subject, style:'width:100%', oninput:e=>{ D.manual.subject=e.target.value; saveDraft(); }});
+    bodyEl=h('textarea',{class:'mono', rows:'20', value:D.manual.body, oninput:e=>{ D.manual.body=e.target.value; saveDraft(); }});
+  } else {
+    subjEl=h('div',{class:'preview'}, ...segNodes(o.subject));
+    bodyEl=h('div',{class:'preview'}, ...segNodes(o.body));
+  }
+  const cur=()=>o.manual?{s:D.manual.subject, b:D.manual.body}:{s:o.subjectText, b:o.bodyText};
+  put(box,
+    h('div',{class:'cardhead'}, h('h3',{},'📋 できあがり'),
+      h('div',{class:'row'}, warns.length?h('span',{class:'badge warnb'},`要確認 ${warns.length}`):h('span',{class:'badge good'},'✓ そろっています'), o.t?h('span',{class:'badge'}, o.t.name):null)),
+    warns.length?h('div',{class:'warn'}, ...warns.map(w=>h('div',{},'⚠ '+w))):null,
+    o.manual?h('div',{class:'note'},'本文を直接直しています（項目の入力は反映されません）。', o.t?h('button',{class:'btn small', style:'margin-left:6px', onclick:async()=>{ if(!await ask('直接直した内容を捨てて、項目の入力から作り直しますか？',{ok:'作り直す', danger:true})) return; D.manual=null; saveDraft(); render(); }},'項目の入力に戻す'):null):null,
+    h('div',{class:'outsec'}, h('div',{class:'fh'}, h('b',{},'件名'), h('span',{class:'grow'}), h('button',{class:'btn small', onclick:()=>doCopy(cur().s,'件名')},'コピー')), subjEl),
+    h('div',{class:'outsec'}, h('div',{class:'fh'}, h('b',{},'本文'), h('span',{class:'grow'}), h('button',{class:'btn small', onclick:()=>doCopy(cur().b,'本文',true)},'コピー')), bodyEl),
+    r?h('div',{class:'outsec'}, h('div',{class:'fh'}, h('b',{},'回付先'), h('span',{class:'grow'}), h('button',{class:'btn small', onclick:()=>doCopy(routeText(r),'回付先')},'コピー')),
+      h('div',{class:'preview'}, routeText(r)), r.clause?h('div',{class:'hint', style:'margin:4px 0 0'}, `根拠：${r.clause}`):null):null,
+    checks.length?h('div',{class:'outsec'}, h('div',{class:'fh'}, h('b',{},'添付・確認'), h('span',{class:'badge'+(unchecked.length?' warnb':' good')}, unchecked.length?`未確認 ${unchecked.length}`:'すべて確認済み')),
+      h('div',{class:'checklist'}, ...checks.map((c,i)=>h('label',{}, h('input',{type:'checkbox', checked:!!D.checks[i], onchange:e=>{ if(e.target.checked) D.checks[i]=true; else delete D.checks[i]; saveDraft(); fillPreview(box); }}), c)))):null,
+    h('div',{class:'row', style:'margin-top:14px'},
+      h('button',{class:'btn primary', onclick:()=>{ const c=cur(); doCopy(`${c.s}\n\n${c.b}`,'件名と本文',true); }},'件名と本文をコピー'),
+      h('button',{class:'btn', onclick:()=>recordDraft(o)},'起案記録に残す'),
+      h('button',{class:'btn', onclick:()=>{ const c=cur(); download(`${safeName(c.s)}.txt`, `件名：${c.s}\n\n${c.b}\n${r?`\n回付先：${routeText(r)}\n`:''}`, 'text/plain;charset=utf-8'); }},'テキストで保存'),
+      !o.manual?h('button',{class:'btn ghost', onclick:()=>{ D.manual={subject:o.subjectText, body:o.bodyText}; saveDraft(); fillPreview(box); toast('この起案だけ、本文を直接直せます'); }},'この起案だけ本文を直接直す'):null),
+    prev?h('details',{class:'more'}, h('summary',{}, `前回の起案（${fmtTs(prev.at)}）との違いを見る`), diffView(prev.text, cur().b)):null,
+    h('p',{class:'hint', style:'margin-top:10px'},'コピーした文章を、社内のワークフロー・稟議システムの入力欄に貼り付けてください。'));
+}
+async function recordDraft(o){
+  const c=o.manual?{s:D.manual.subject, b:D.manual.body}:{s:o.subjectText, b:o.bodyText};
+  if(!c.s.trim() && !c.b.trim()){ toast('件名・本文が空です'); return; }
+  if(o.missing.length && !await ask(`未入力の項目が${o.missing.length}件あります（${o.missing.join('、')}）。\nこのまま記録しますか？`,{ok:'記録する'})) return;
+  countUse(o);
+  const am=o.t?draftAmount(o.t):{};
+  DB.history.unshift(normHist({id:uid(), at:Date.now(), tplId:o.t?o.t.id:'', tplName:o.t?o.t.name:'（ひな形なし）', cat:D.cat, subject:c.s, text:c.b, values:D.values, critId:o.cr.row?o.cr.row.id:'', approver:o.cr.row?o.cr.row.approver:'', route:o.cr.row?routeText(o.cr.row):'', amount:am.raw??null}));
+  if(DB.history.length>300) DB.history.length=300;
+  saveDB(); refreshDraft(); toast('起案記録に残しました。次に同じひな形を使うと「前回の内容」を読み込めます');
+}
+
+/* --- ひな形 --- */
+function blankTpl(){ return {id:uid(), name:'新しいひな形', cat:'', subject:'', body:'1. 目的\n{{目的}}\n\n2. 内容\n\n3. 決裁基準\n{{決裁基準}}\n（回付先：{{回付先}}）\n\n以上', fields:{}, amountField:'', checks:[], uses:0, last:0, pin:false, updated:Date.now()}; }
+function newTpl(){ TE={w:blankTpl(), dirty:true, isNew:true, focus:'body'}; render(); }
+async function openTpl(id){
+  if(TE && TE.dirty && TE.w.id!==id && !await ask('編集中のひな形が保存されていません。変更を捨てて切り替えますか？',{ok:'捨てて切り替える', danger:true})) return;
+  const t=getTpl(id); if(!t) return;
+  TE={w:JSON.parse(JSON.stringify(t)), dirty:false, isNew:false, focus:'body'}; VIEW.sub='tpl'; render();
+}
+function viewTpl(){
+  const sub=VIEW.sub||'tpl';
+  const head=h('div',{class:'row', style:'margin-top:12px'},
+    h('button',{class:'btn small'+(sub==='tpl'?' primary':''), onclick:()=>{ VIEW.sub='tpl'; render(); }},`ひな形（${DB.templates.length}）`),
+    h('button',{class:'btn small'+(sub==='parts'?' primary':''), onclick:()=>{ VIEW.sub='parts'; render(); }},`段落部品（${DB.parts.length}）`));
+  if(sub==='parts') return [head, partsView()];
+  const sorted=DB.templates.slice().sort(byScore);
+  const pro=PROMO.url && /^https:\/\//.test(PROMO.url);
+  const list=h('div',{},
+    h('div',{class:'row', style:'margin:12px 0 8px'}, h('button',{class:'btn primary', onclick:async()=>{ if(TE&&TE.dirty&&!await ask('編集中のひな形が保存されていません。変更を捨てますか？',{ok:'捨てる', danger:true})) return; newTpl(); }},'＋ 新しいひな形'),
+      !DB.templates.length?h('button',{class:'btn', onclick:()=>loadSample(false)},'サンプルを入れる'):null),
+    sorted.length?h('div',{class:'tlist'}, ...sorted.map(t=>h('button',{class:'titem', 'aria-current':String(!!TE && TE.w.id===t.id), onclick:()=>openTpl(t.id)},
+      h('span',{class:'nm'}, (t.pin?'📌 ':'')+t.name), h('small',{}, `${t.cat||'区分なし'}・${t.uses}回使用・項目${fieldsOf(t).length}`)))):h('p',{class:'hint'},'まだひな形がありません。'),
+    h('div',{class:'card locked'}, h('b',{},'🤖 過去の稟議からひな形を自動で作る ', h('span',{class:'badge on'},'高機能版')),
+      h('p',{class:'hint', style:'margin:6px 0'},'過去の稟議を2〜3件貼り付けると、毎回変わる箇所を見つけて差し込み項目にし、ひな形を自動で作ります。業種・部署別の稟議ひな形パックも付きます。'),
+      pro?h('a',{class:'btn small', href:PROMO.url, target:'_blank', rel:'noopener noreferrer', style:'text-decoration:none'}, PROMO.label):h('span',{class:'hint'},'準備中です')));
+  return h('div',{class:'layout2'}, list, h('div',{}, tplEditor()));
+}
+function tplEditor(){
+  if(!TE) return h('section',{class:'card empty'},'左からひな形を選ぶか、「＋ 新しいひな形」を押してください。');
+  const w=TE.w;
+  const markDirty=()=>{ if(!TE.dirty){ TE.dirty=true; dirtyBadge.hidden=false; document.querySelectorAll('.tab')[1].textContent='📄 ひな形 ●'; } };
+  const dirtyBadge=h('span',{class:'badge warnb', hidden:!TE.dirty},'未保存');
+  const cats=catList();
+  const dl=h('datalist',{id:'te-cats'}, ...cats.map(c=>h('option',{value:c})));
+  const subj=h('input',{type:'text', value:w.subject, maxlength:'500', placeholder:'例：{{委託先}}との業務委託契約締結の件', style:'width:100%', onfocus:()=>{ TE.focus='subject'; }, oninput:e=>{ w.subject=e.target.value; markDirty(); aux(); }});
+  const body=h('textarea',{class:'mono', rows:'18', value:w.body, onfocus:()=>{ TE.focus='body'; }, oninput:e=>{ w.body=e.target.value; markDirty(); aux(); }});
+  const ins=h('div',{}), fl=h('div',{});
+  const insert=text=>{ const el=TE.focus==='subject'?subj:body; const s=el.selectionStart??el.value.length, e=el.selectionEnd??s; el.setRangeText(text,s,e,'end'); el.focus(); el.dispatchEvent(new Event('input')); };
+  function aux(){
+    const names=phNames(w.subject+'\n'+w.body);
+    put(ins,
+      h('div',{class:'flabel', style:'margin:8px 0 4px'},'入力項目（押すとカーソルの位置に入ります）'),
+      h('div',{class:'chips'}, ...names.map(n=>h('button',{type:'button', class:'chip', onclick:()=>insert(`{{${n}}}`)}, `{{${n}}}`)),
+        h('button',{type:'button', class:'chip', style:'border-color:var(--accent);color:var(--accent)', onclick:async()=>{ const n=(await askText('新しい入力項目の名前', '', {hint:'例：取引先、契約金額、開始日、目的。「金額」「日」「目的」などを含む名前は、種類を自動で判定します（あとで変更できます）', max:30}))?.trim(); if(!n) return; if(!validName(n)){ toast('{ } | は使えません'); return; } if(BUILTIN.includes(n)){ toast('その名前は自動で入る項目として使われています'); return; } insert(`{{${n}}}`); }},'＋ 新しい入力項目')),
+      h('div',{class:'flabel', style:'margin:8px 0 4px'},'自動で入る項目（決裁基準・起案者など）'),
+      h('div',{class:'chips'}, ...BUILTIN.map(n=>h('button',{type:'button', class:'chip auto', title:BUILTIN_HINT[n], onclick:()=>insert(`{{${n}}}`)}, `{{${n}}}`))),
+      h('div',{class:'row', style:'margin-top:8px'}, h('button',{type:'button', class:'btn small', onclick:()=>pickPart('', txt=>insert(txt))},'＋ 段落部品を入れる'),
+        h('details',{class:'more', style:'margin:0'}, h('summary',{},'金額・日付の書き方'),
+          h('div',{class:'note'}, h('div',{},'金額の項目は、後ろに「|書式」を付けると表示を変えられます。例：{{契約金額|税込}}'),
+            h('div',{},'金額：' + [['','1,200,000円'],['税込',''],['税抜',''],['消費税',''],['万円','120万円'],['漢数字','百二十万円'],['大字','金壱百弐拾万円也']].map(([k,e])=>`{{金額${k?'|'+k:''}}}${e?'→'+e:''}`).join('　')),
+            h('div',{},'日付：{{開始日}}→2026年12月1日　{{開始日|和暦}}→令和8年12月1日　{{開始日|スラッシュ}}→2026/12/01　{{開始日|曜日}}→2026年12月1日（火）')))));
+    const money=names.filter(n=>(w.fields[n]||{type:guessType(n)}).type==='money');
+    put(fl,
+      h('div',{class:'cardhead', style:'margin-top:14px'}, h('h3',{},`入力項目の設定（${names.length}）`), h('span',{class:'hint', style:'margin:0'},'項目は本文の {{ }} から自動で見つけます')),
+      names.length?h('div',{style:'overflow:auto'}, h('table',{class:'t'},
+        h('tr',{}, h('th',{},'項目'), h('th',{},'種類'), h('th',{},'選択肢・税区分'), h('th',{},'最初から入れておく値'), h('th',{},'入力のヒント')),
+        ...names.map(n=>{
+          const f=w.fields[n]=w.fields[n]||{type:guessType(n), options:'', def:'', hint:'', tax:'ex'};
+          const upd=(k,v,re)=>{ f[k]=v; markDirty(); if(re) aux(); };
+          return h('tr',{},
+            h('td',{}, h('b',{}, n)),
+            h('td',{}, h('select',{onchange:e=>upd('type',e.target.value,true)}, ...FTYPES.map(k=>h('option',{value:k, selected:f.type===k}, FTYPE_LABEL[k])))),
+            h('td',{}, f.type==='select'?h('input',{type:'text', value:f.options, placeholder:'、で区切る', oninput:e=>upd('options',e.target.value)})
+              : f.type==='money'?h('select',{onchange:e=>upd('tax',e.target.value)}, h('option',{value:'ex', selected:f.tax!=='in'},'税抜で入力'), h('option',{value:'in', selected:f.tax==='in'},'税込で入力'))
+              : h('span',{class:'muted'},'—')),
+            h('td',{}, h('input',{type:'text', value:f.def, oninput:e=>upd('def',e.target.value)})),
+            h('td',{}, h('input',{type:'text', value:f.hint, maxlength:'200', oninput:e=>upd('hint',e.target.value)})));
+        }))):h('p',{class:'hint'},'本文に {{項目名}} を入れると、ここに出ます。'),
+      money.length?h('label',{class:'field', style:'margin-top:10px'}, h('span',{},'決裁基準の判定に使う金額'),
+        h('select',{onchange:e=>{ w.amountField=e.target.value; markDirty(); }}, ...money.map(n=>h('option',{value:n, selected:n===(money.includes(w.amountField)?w.amountField:money[0])}, n)))):null);
+  }
+  aux();
+  const save=()=>{
+    const name=w.name.trim(); if(!name){ toast('ひな形の名前を入れてください'); return; }
+    const names=phNames(w.subject+'\n'+w.body); const fields={};
+    for(const n of names) fields[n]=w.fields[n]||{type:guessType(n), options:'', def:'', hint:'', tax:'ex'};
+    const t=normTpl({...w, name, fields, updated:Date.now()});
+    const money=names.filter(n=>fields[n].type==='money'); t.amountField=money.includes(w.amountField)?w.amountField:(money[0]||'');
+    const i=DB.templates.findIndex(x=>x.id===t.id); if(i>=0) DB.templates[i]=t; else DB.templates.push(t);
+    saveDB(); TE={w:JSON.parse(JSON.stringify(t)), dirty:false, isNew:false, focus:TE.focus}; render(); toast('ひな形を保存しました');
+  };
+  return h('section',{class:'card'},
+    h('div',{class:'cardhead'}, h('h3',{}, TE.isNew?'新しいひな形':'ひな形を編集'), dirtyBadge),
+    h('div',{class:'grid3'},
+      h('label',{class:'field'}, h('span',{},'ひな形の名前'), h('input',{type:'text', value:w.name, maxlength:'100', oninput:e=>{ w.name=e.target.value; markDirty(); }})),
+      h('label',{class:'field'}, h('span',{},'案件区分（決裁基準表の区分）'), h('input',{type:'text', list:'te-cats', value:w.cat, maxlength:'100', placeholder:cats[0]||'例：業務委託契約', oninput:e=>{ w.cat=e.target.value; markDirty(); }}), dl),
+      h('label',{class:'field'}, h('span',{},'並び'), h('label',{class:'row'}, h('input',{type:'checkbox', checked:w.pin, onchange:e=>{ w.pin=e.target.checked; markDirty(); }}), '📌 いつも「よく使う」に出す'))),
+    w.cat && cats.length && !cats.includes(w.cat)?h('p',{class:'warn'},`「${w.cat}」は決裁基準表にない区分です。起案のときは基準を手で選んでください。`):null,
+    h('label',{class:'field'}, h('span',{},'件名'), subj),
+    h('label',{class:'field'}, h('span',{},'本文　{{ }} で囲んだところが、起案のときに入力する項目になります'), body),
+    ins, fl,
+    h('label',{class:'field', style:'margin-top:12px'}, h('span',{},'添付・確認のチェックリスト（1行に1つ）'), h('textarea',{rows:'3', value:w.checks.join('\n'), placeholder:'見積書（2社以上）\n契約書案', oninput:e=>{ w.checks=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,50); markDirty(); }})),
+    h('div',{class:'row', style:'margin-top:8px'},
+      h('button',{class:'btn primary', onclick:save},'保存'),
+      !TE.isNew?h('button',{class:'btn', onclick:async()=>{ if(TE.dirty){ if(!await ask('保存してから起案画面に移りますか？',{ok:'保存して移る'})) return; save(); } const keep={date:D.date, drafter:D.drafter, dept:D.dept}; D=Object.assign(newDraft(w.id), keep); saveDraft(); go('draft'); }},'このひな形で起案する'):null,
+      TE.dirty&&!TE.isNew?h('button',{class:'btn ghost', onclick:()=>{ TE=null; openTpl(w.id); }},'変更を捨てる'):null,
+      h('span',{class:'grow'}),
+      !TE.isNew?h('button',{class:'btn small', onclick:()=>{ const c=normTpl({...JSON.parse(JSON.stringify(w)), id:uid(), name:(w.name+'のコピー').slice(0,100), uses:0, last:0, pin:false}); TE={w:c, dirty:true, isNew:true, focus:'body'}; render(); toast('複製しました。名前を変えて保存してください'); }},'複製'):null,
+      !TE.isNew?h('button',{class:'btn small danger', onclick:async()=>{ if(!await ask(`ひな形「${w.name}」を削除しますか？\n起案記録は残ります。`,{ok:'削除する', danger:true})) return; DB.templates=DB.templates.filter(x=>x.id!==w.id); saveDB(); TE=null; render(); toast('削除しました'); }},'削除'):h('button',{class:'btn small ghost', onclick:()=>{ TE=null; render(); }},'作るのをやめる')));
+}
+function partsView(){
+  const kinds=[...new Set([...PART_KINDS, ...DB.parts.map(p=>p.kind)])];
+  const edit=p=>{
+    const isNew=!p; p=p?{...p}:{id:uid(), kind:'目的', title:'', text:''};
+    const kd=h('input',{type:'text', list:'pk', value:p.kind, maxlength:'30', style:'width:100%'}), ti=h('input',{type:'text', value:p.title, maxlength:'100', style:'width:100%'}), tx=h('textarea',{rows:'6', value:p.text});
+    modal(close=>[h('h2',{}, isNew?'段落部品を追加':'段落部品を編集'),
+      h('label',{class:'field'}, h('span',{},'種類'), kd, h('datalist',{id:'pk'}, ...kinds.map(k=>h('option',{value:k})))),
+      h('label',{class:'field'}, h('span',{},'題名（選ぶときの目印）'), ti),
+      h('label',{class:'field'}, h('span',{},'文章　{{委託先}} のように項目を入れると、起案のときに差し込まれます'), tx),
+      h('div',{class:'row', style:'justify-content:flex-end'}, h('button',{class:'btn', onclick:close},'キャンセル'),
+        h('button',{class:'btn primary', onclick:()=>{ if(!tx.value.trim()){ toast('文章を入れてください'); return; } const np=normPart({...p, kind:kd.value.trim()||'その他', title:ti.value.trim(), text:tx.value.replace(/\s+$/,'')}); const i=DB.parts.findIndex(x=>x.id===np.id); if(i>=0) DB.parts[i]=np; else DB.parts.push(np); saveDB(); close(); render(); toast('保存しました'); }},'保存'))]);
+  };
+  const groups=[...new Set(DB.parts.map(p=>p.kind))];
+  return h('section',{class:'card'},
+    h('div',{class:'cardhead'}, h('h3',{},'🧩 段落部品'), h('button',{class:'btn primary small', onclick:()=>edit(null)},'＋ 段落部品を追加')),
+    h('p',{class:'hint'},'「目的」「選定理由」「リスクと対策」など、よく使う段落を登録しておくと、起案のときに長文の項目へワンクリックで入れられます。ひな形の本文にも入れられます。'),
+    DB.parts.length?h('div',{}, ...groups.map(g=>h('div',{class:'grp'}, h('b',{},g), ...DB.parts.filter(p=>p.kind===g).map(p=>h('div',{class:'rrow'},
+      h('div',{class:'tx'}, h('b',{}, p.title||'（題名なし）'), h('div',{class:'muted', style:'white-space:pre-wrap'}, p.text)),
+      h('button',{class:'btn ghost small', 'aria-label':'編集', onclick:()=>edit(p)},'✎'),
+      h('button',{class:'btn ghost small danger', 'aria-label':'削除', onclick:async()=>{ if(!await ask(`「${p.title||p.kind}」を削除しますか？`,{ok:'削除する', danger:true})) return; DB.parts=DB.parts.filter(x=>x.id!==p.id); saveDB(); render(); }},'✕')))))):h('p',{class:'empty'},'まだ段落部品がありません。'));
+}
+
+/* --- 決裁基準表 --- */
+function viewCrit(){
+  const C=DB.criteria;
+  const fileIn=h('input',{type:'file', hidden:true, accept:'.xlsx,.xlsm,.csv,.tsv,.txt', onchange:e=>{ const f=e.target.files[0]; e.target.value=''; if(f) startImport(f); }});
+  const paste=h('textarea',{rows:'3', placeholder:'Excelで基準表の範囲を選んでコピーし、ここに貼り付けても読み込めます'});
+  const ai=h('textarea',{rows:'4', value:UI.pastAi, placeholder:'AIの回答（【決裁基準】の行）をここに貼り付け', oninput:e=>{ UI.pastAi=e.target.value; }});
+  const sentenceEx=h('div',{class:'hint', style:'margin:4px 0 0'});
+  const updEx=()=>{ const r=C.rows.find(x=>x.clause)||C.rows[0]; sentenceEx.textContent=r?'例：'+critSentence(r):''; };
+  updEx();
+  const saveLater=debounce(()=>saveDB(),400);
+  return [
+    h('section',{class:'card'},
+      h('div',{class:'cardhead'}, h('h3',{},'⚖ 決裁基準表の設定')),
+      h('div',{class:'grid3'},
+        h('label',{class:'field'}, h('span',{},'基準表の名前'), h('input',{type:'text', value:C.title, maxlength:'100', placeholder:'例：職務権限規程 別表', oninput:e=>{ C.title=e.target.value; saveLater(); }})),
+        h('label',{class:'field'}, h('span',{},'判定に使う金額'), h('select',{onchange:e=>{ C.basis=e.target.value; saveDB(); }}, h('option',{value:'ex', selected:C.basis==='ex'},'税抜の金額で判定する'), h('option',{value:'in', selected:C.basis==='in'},'税込の金額で判定する'))),
+        h('label',{class:'field'}, h('span',{},'消費税率（%）'), h('input',{type:'number', min:'0', max:'50', step:'1', value:DB.settings.tax, oninput:e=>{ const v=Number(e.target.value); if(Number.isFinite(v)&&v>=0&&v<=50){ DB.settings.tax=v; saveLater(); } }}))),
+      h('label',{class:'field'}, h('span',{},'本文に入る「決裁基準」の文（{条項} {決裁者} {合議先} {報告先} {区分} {金額帯} が使えます）'),
+        h('input',{type:'text', value:C.sentence, maxlength:'300', style:'width:100%', oninput:e=>{ C.sentence=e.target.value||DEF_SENTENCE; updEx(); saveLater(); }}), sentenceEx)),
+    h('section',{class:'card'},
+      h('div',{class:'cardhead'}, h('h3',{},'⬆ 基準表を取り込む'), h('span',{class:'hint', style:'margin:0'},'一覧形式（1行＝1ルール）と、役職ごとに◎○△が付いた権限マトリクス形式に対応')),
+      h('div',{class:'drop'}, 'Excel（.xlsx）・CSVを、ページのどこかにドラッグ＆ドロップ', h('div',{style:'margin-top:8px'}, h('button',{class:'btn', onclick:()=>fileIn.click()},'ファイルを選ぶ'), fileIn)),
+      h('div',{style:'margin-top:10px'}, paste),
+      h('div',{class:'row', style:'margin-top:6px'}, h('button',{class:'btn', onclick:()=>{ if(!paste.value.trim()){ toast('表を貼り付けてください'); return; } startImportRows('貼り付けた表', [{name:'貼り付け', rows:parseDelimited(paste.value.replace(/\r?\n$/,''))}]); }},'貼り付けた表を読み込む')),
+      h('details',{class:'more'}, h('summary',{},'PDFの基準表は、AIで表にしてから取り込む'),
+        h('ol',{style:'padding-left:20px;font-size:14px'},
+          h('li',{}, '下の指示文をコピーして、会社で使えるAI（Copilotなど）に、基準表のPDFと一緒に送ります。', h('div',{style:'margin:6px 0'}, h('button',{class:'btn small primary', onclick:()=>copyText(AI_PROMPT,'指示文をコピーしました。PDFと一緒にAIに送ってください')},'指示文をコピー'), h('details',{style:'display:inline-block;margin-left:8px'}, h('summary',{class:'hint', style:'cursor:pointer'},'中身を見る'), h('pre',{class:'note mono', style:'white-space:pre-wrap'}, AI_PROMPT)))),
+          h('li',{}, 'AIの回答をここに貼り付けて「読み取る」を押します。', ai, h('button',{class:'btn small', style:'margin-top:6px', onclick:()=>{ if(!ai.value.trim()){ toast('AIの回答を貼り付けてください'); return; } const p=parseAiText(ai.value); if(p.length){ IMP={kind:'ai', name:'AIの回答', parsed:p}; render(); scrollToImp(); return; } const md=parseMdTable(ai.value); if(md){ startImportRows('AIの回答（表）', [{name:'AIの回答', rows:md}]); return; } ask('【決裁基準】の形式で読み取れませんでした。AIの回答を「- 区分：… ｜ 金額：… ｜ 決裁者：…」の行ごと貼り付けてください。',{noCancel:true}); }},'読み取る'))),
+        h('p',{class:'note'},'指示文には会社の情報は入っていません。PDFをAIに渡すときは、会社のAI利用ルールに従ってください。読み取った結果は、取り込む前に必ず元の表と見比べてください。')),
+      h('p',{class:'hint', style:'margin-top:8px'},'🔒 読み込んだファイルはこのページの中だけで読み取ります。どこにも送信しません。ファイルそのものは保存しません。')),
+    IMP?importPanel():null,
+    critList()
+  ];
+}
+function scrollToImp(){ setTimeout(()=>{ const p=document.getElementById('imppanel'); if(p) p.scrollIntoView({behavior:'smooth', block:'start'}); },50); }
+async function startImport(file){
+  try{ const sheets=await loadTableFile(file); startImportRows(file.name, sheets); }
+  catch(err){ ask(`${file.name}：${err.message}`,{noCancel:true}); }
+}
+function startImportRows(name, sheets){
+  const si=Math.max(0, sheets.findIndex(s=>s.rows.filter(r=>r.some(Boolean)).length>=2));
+  IMP={kind:'table', name, sheets, si, header:autoHeader(sheets[si].rows), fill:true, marks:{...MARKS_DEF}};
+  guessImport(IMP); if(VIEW.tab!=='crit') VIEW={tab:'crit'}; render(); scrollToImp();
+}
+function importPanel(){
+  const I=IMP; const res=computeImport(I);
+  const nWarn=res.filter(x=>x.w.length).length;
+  const ctl=[];
+  if(I.kind==='table'){
+    const sh=I.sheets[I.si], hdr=sh.rows[I.header]||[];
+    const colOpts=sel=>[h('option',{value:'-1'},'（なし）'), ...hdr.map((x,i)=>h('option',{value:String(i), selected:sel===i}, `${colName(i)}列：${x||'（見出しなし）'}`))];
+    ctl.push(h('div',{class:'row', style:'gap:12px;align-items:flex-end'},
+      I.sheets.length>1?h('label',{class:'field', style:'margin:0'}, h('span',{},'シート'), h('select',{onchange:e=>{ I.si=+e.target.value; I.header=autoHeader(I.sheets[I.si].rows); guessImport(I); render(); }}, ...I.sheets.map((s,i)=>h('option',{value:String(i), selected:i===I.si}, s.name)))):null,
+      h('label',{class:'field', style:'margin:0'}, h('span',{},'見出しの行'), h('input',{type:'number', min:'1', max:String(sh.rows.length), value:I.header+1, style:'width:80px', onchange:e=>{ I.header=Math.max(0,Math.min(sh.rows.length-1,(+e.target.value||1)-1)); guessImport(I); render(); }})),
+      h('div',{class:'field', style:'margin:0'}, h('span',{},'表の形'), pills([['list','一覧形式','1行＝1ルール'],['matrix','権限マトリクス','役職ごとに◎○△']], I.mode, v=>{ I.mode=v; render(); })),
+      h('label',{class:'field', style:'margin:0'}, h('span',{},'単位のない金額'), h('select',{onchange:e=>{ I.unit=+e.target.value; render(); }}, ...[[1,'円'],[1e3,'千円'],[1e4,'万円'],[1e6,'百万円']].map(([v,l])=>h('option',{value:String(v), selected:I.unit===v}, l)))),
+      h('label',{class:'row', style:'margin-bottom:6px'}, h('input',{type:'checkbox', checked:I.fill, onchange:e=>{ I.fill=e.target.checked; render(); }}), '区分が空欄の行は、上の行と同じ区分にする')));
+    const keys=I.mode==='matrix'?MAP_KEYS.filter(([k])=>!['approver','route','report'].includes(k)):MAP_KEYS;
+    ctl.push(h('div',{class:'grid3', style:'margin-top:12px'}, ...keys.map(([k,l])=>h('label',{class:'field'}, h('span',{},l), h('select',{onchange:e=>{ I.map[k]=+e.target.value; render(); }}, ...colOpts(I.map[k]))))));
+    if(I.mode==='matrix'){
+      ctl.push(h('div',{class:'field'}, h('span',{},'役職・部署の列（左から回付する順）'),
+        h('div',{class:'pills'}, ...hdr.map((x,i)=>Object.values(I.map).includes(i)?null:h('button',{type:'button', class:'pill mini', 'aria-pressed':String(I.roles.includes(i)), onclick:()=>{ I.roles=I.roles.includes(i)?I.roles.filter(c=>c!==i):[...I.roles,i].sort((a,b)=>a-b); render(); }}, x||`列${i+1}`)))));
+      ctl.push(h('div',{class:'grid3'}, ...[['dec','決裁のしるし'],['con','合議のしるし'],['rep','報告のしるし']].map(([k,l])=>h('label',{class:'field'}, h('span',{},l+'（、区切り）'), h('input',{type:'text', value:I.marks[k], onchange:e=>{ I.marks[k]=e.target.value; render(); }})))));
+    }
+  }
+  const show=res.slice(0,200);
+  return h('section',{class:'card', id:'imppanel', style:'border-color:var(--accent)'},
+    h('div',{class:'cardhead'}, h('h3',{},`読み込んだ内容：${I.name}`), h('button',{class:'btn small ghost', onclick:()=>{ IMP=null; render(); }},'✕ やめる（内容を消す）')),
+    h('p',{class:'hint'}, I.kind==='ai'?'AIの回答から読み取りました。元の表と見比べてから取り込んでください。':'列の割り当ては自動で推測しています。違っていたら直してください。結合セルは自動で埋めています。'),
+    ...ctl,
+    h('div',{class:'row', style:'margin:10px 0'}, h('b',{},`読み取った基準：${res.length}件`), nWarn?h('span',{class:'badge warnb'},`要確認 ${nWarn}件`):res.length?h('span',{class:'badge good'},'✓ 問題なし'):null),
+    res.length?h('div',{class:'tablewrap'}, h('table',{class:'t'},
+      h('tr',{}, ...['区分','金額帯','決裁者','合議先','報告先','根拠条項','確認'].map(x=>h('th',{},x))),
+      ...show.map(({row:r,w})=>h('tr',{class:w.length?'w':null}, h('td',{}, r.cat), h('td',{style:'white-space:nowrap'}, r.chk?'？':bandText(r)), h('td',{}, r.approver), h('td',{}, r.route.join('、')), h('td',{}, r.report.join('、')), h('td',{}, r.clause), h('td',{style:'font-size:12.5px'}, w.join(' ／ ')))))):h('p',{class:'warn'},'基準を読み取れませんでした。見出しの行・表の形・列の割り当てを確認してください。'),
+    res.length>show.length?h('p',{class:'hint'},`先頭${show.length}件を表示しています。`):null,
+    nWarn?h('p',{class:'note'},'金額を読み取れなかった基準は「要確認」として取り込み、自動判定には使いません（手で選ぶことはできます）。取り込んだあと、一覧の ✎ から直してください。'):null,
+    h('div',{class:'row', style:'margin-top:10px'},
+      h('button',{class:'btn primary', disabled:!res.length?true:null, onclick:()=>commitImport(res.map(x=>x.row),'replace')}, DB.criteria.rows.length?'今の基準表と置き換えて登録':'この内容で登録'),
+      DB.criteria.rows.length?h('button',{class:'btn', disabled:!res.length?true:null, onclick:()=>commitImport(res.map(x=>x.row),'append')},'今の基準表に追加'):null));
+}
+async function commitImport(list, mode){
+  if(mode==='replace' && DB.criteria.rows.length && !await ask(`今の基準表（${DB.criteria.rows.length}件）を、読み込んだ${list.length}件で置き換えます。\n同じ内容の基準は、使った回数とピン留めを引き継ぎます。`,{ok:'置き換える'})) return;
+  if(mode==='replace'){
+    const old=DB.criteria.rows;
+    for(const x of list){ const o=old.find(r=>r.cat===x.cat && r.min===x.min && r.max===x.max && r.approver===x.approver); if(o){ x.id=o.id; x.uses=o.uses; x.last=o.last; x.pin=o.pin; } }
+    DB.criteria.rows=list;
+  } else DB.criteria.rows.push(...list);
+  if(!DB.criteria.title && IMP && IMP.kind==='table') DB.criteria.title=IMP.name.replace(/\.[^.]+$/,'').slice(0,100);
+  IMP=null; saveDB(); render(); toast(`決裁基準を${list.length}件登録しました`);
+}
+function editRow(r){
+  const isNew=!r; r=r?JSON.parse(JSON.stringify(r)):normRow({cat:catList()[0]||''});
+  const cats=catList();
+  const cat=h('input',{type:'text', list:'rc', value:r.cat, maxlength:'100', style:'width:100%'});
+  const band=h('input',{type:'text', value:isNew?'':(r.chk?'':bandText(r)), placeholder:'例：100万円以上500万円未満／500万円以上／金額によらない', style:'width:100%'});
+  const bres=h('div',{class:'hint', style:'margin:2px 0 0'});
+  const updB=()=>{ const p=parseRange(band.value); bres.textContent = !band.value.trim() ? '空欄は「金額によらない」になります' : p.ok ? `→ 判定：${bandText(p)}${p.loose?'（境目が書かれていないため「以下」として扱います）':''}` : '⚠ 金額帯を読み取れません。「100万円以上500万円未満」のように書いてください'; bres.style.color=p.ok?'':'var(--danger)'; };
+  band.addEventListener('input',updB); updB();
+  const ap=h('input',{type:'text', value:r.approver, maxlength:'100', style:'width:100%'});
+  const ro=h('input',{type:'text', value:r.route.join('、'), placeholder:'回付する順に、、で区切る', style:'width:100%'});
+  const rp=h('input',{type:'text', value:r.report.join('、'), style:'width:100%'});
+  const cl=h('input',{type:'text', value:r.clause, maxlength:'300', placeholder:'例：職務権限規程 第12条 別表2', style:'width:100%'});
+  const nt=h('input',{type:'text', value:r.note, maxlength:'500', style:'width:100%'});
+  modal(close=>[h('h2',{}, isNew?'決裁基準を追加':'決裁基準を直す'),
+    r.chk?h('p',{class:'warn'}, r.chk):null,
+    h('label',{class:'field'}, h('span',{},'区分（案件の種類）'), cat, h('datalist',{id:'rc'}, ...cats.map(c=>h('option',{value:c})))),
+    h('label',{class:'field'}, h('span',{},'金額帯'), band, bres),
+    h('div',{class:'grid3'}, h('label',{class:'field'}, h('span',{},'決裁者'), ap), h('label',{class:'field'}, h('span',{},'合議先'), ro), h('label',{class:'field'}, h('span',{},'報告先'), rp)),
+    h('label',{class:'field'}, h('span',{},'根拠条項'), cl),
+    h('label',{class:'field'}, h('span',{},'備考'), nt),
+    h('div',{class:'row', style:'justify-content:flex-end'}, h('button',{class:'btn', onclick:close},'キャンセル'),
+      h('button',{class:'btn primary', onclick:()=>{
+        if(!cat.value.trim()){ toast('区分を入れてください'); return; }
+        if(!ap.value.trim()){ toast('決裁者を入れてください'); return; }
+        const p=parseRange(band.value); if(!p.ok){ toast('金額帯を読み取れません'); return; }
+        const nr=normRow({...r, cat:cat.value.trim(), min:p.min, max:p.max, minOp:p.minOp, maxOp:p.maxOp, approver:ap.value.trim(), route:splitList(ro.value), report:splitList(rp.value), clause:cl.value.trim(), note:nt.value.trim(), chk:''});
+        const i=DB.criteria.rows.findIndex(x=>x.id===nr.id); if(i>=0) DB.criteria.rows[i]=nr; else DB.criteria.rows.push(nr);
+        saveDB(); close(); render(); toast('保存しました');
+      }},'保存'))]);
+}
+function critList(){
+  const rows=DB.criteria.rows; const groups=[...new Set(rows.map(r=>r.cat))];
+  const overlaps=new Set();
+  for(const g of groups){ const rs=rows.filter(r=>r.cat===g && !r.chk); for(let i=0;i<rs.length;i++) for(let j=i+1;j<rs.length;j++){ const a=interval(rs[i]), b=interval(rs[j]); if(a[0]<b[1] && b[0]<a[1]){ overlaps.add(rs[i].id); overlaps.add(rs[j].id); } } }
+  return h('section',{class:'card'},
+    h('div',{class:'cardhead'}, h('h3',{},`📋 登録している決裁基準（${rows.length}件）`),
+      h('div',{class:'row'}, h('button',{class:'btn primary small', onclick:()=>editRow(null)},'＋ 手で追加'),
+        rows.length?h('button',{class:'btn small', onclick:()=>exportData('share',{crit:true, tpl:false, parts:false})},'⬇ 基準表だけ書き出す（共有用）'):null,
+        rows.length?h('button',{class:'btn small', onclick:()=>download(`決裁基準表_${today()}.csv`, toCSV([['区分','金額帯','決裁者','合議先','報告先','根拠条項','備考','使った回数'], ...rows.map(r=>[r.cat, r.chk?'要確認':bandText(r), r.approver, r.route.join('、'), r.report.join('、'), r.clause, r.note, r.uses])]), 'text/csv;charset=utf-8')},'CSVで保存'):null,
+        rows.length?h('button',{class:'btn small danger', onclick:async()=>{ if(!await ask(`登録している決裁基準（${rows.length}件）をすべて削除しますか？`,{ok:'すべて削除', danger:true})) return; DB.criteria.rows=[]; saveDB(); render(); }},'すべて削除'):null)),
+    overlaps.size?h('p',{class:'warn'},`金額帯が重なっている基準が${overlaps.size}件あります（⚠の行）。重なっていると、自動判定のときに候補が複数出ます。`):null,
+    rows.length?h('div',{}, ...groups.map(g=>h('div',{class:'grp'}, h('b',{}, g||'（区分なし）'), ...rows.filter(r=>r.cat===g).map(r=>h('div',{class:'rrow'+(r.chk||overlaps.has(r.id)?' bad':'')},
+      h('div',{class:'tx'}, h('div',{}, h('b',{}, r.chk?'⚠ 金額帯：要確認':bandText(r)), overlaps.has(r.id)?h('span',{class:'badge warnb', style:'margin-left:6px'},'⚠ 重なり'):null, r.uses?h('span',{class:'badge', style:'margin-left:6px'},`${r.uses}回`):null),
+        h('div',{}, `決裁：${r.approver||'—'}`, r.route.length?`　合議：${r.route.join('、')}`:'', r.report.length?`　報告：${r.report.join('、')}`:''),
+        r.clause||r.note?h('div',{class:'muted'}, [r.clause, r.note].filter(Boolean).join('　')):null),
+      h('button',{class:'btn ghost small', title:'いつも「よく使う」に出す', 'aria-label':'ピン留め', onclick:()=>{ r.pin=!r.pin; saveDB(); render(); }}, r.pin?'📌':'📍'),
+      h('button',{class:'btn ghost small', 'aria-label':'編集', onclick:()=>editRow(r)},'✎'),
+      h('button',{class:'btn ghost small danger', 'aria-label':'削除', onclick:async()=>{ if(!await ask('この決裁基準を削除しますか？',{ok:'削除する', danger:true})) return; DB.criteria.rows=DB.criteria.rows.filter(x=>x.id!==r.id); saveDB(); render(); }},'✕')))))):h('p',{class:'empty'},'まだ決裁基準がありません。上で取り込むか、「＋ 手で追加」で入れてください。'));
+}
+
+/* --- 起案記録 --- */
+function viewHist(){
+  const q=UI.hq.trim();
+  const list=DB.history.filter(x=>!q || [x.subject,x.tplName,x.approver,x.cat,x.text].join(' ').includes(q));
+  const box=h('div',{});
+  const fill=()=>{
+    const q2=UI.hq.trim(); const l=DB.history.filter(x=>!q2 || [x.subject,x.tplName,x.approver,x.cat,x.text].join(' ').includes(q2));
+    put(box,...(l.length?l.slice(0,200).map(histRow):[h('p',{class:'empty'}, DB.history.length?'見つかりませんでした':'まだ起案記録がありません。起案画面の「起案記録に残す」で残せます。')]));
+  };
+  const inp=h('input',{type:'search', placeholder:'件名・決裁者・本文で探す', value:UI.hq, style:'flex:1 1 220px', oninput:e=>{ UI.hq=e.target.value; fill(); }});
+  fill();
+  return h('section',{class:'card'},
+    h('div',{class:'cardhead'}, h('h3',{},`🕘 起案記録（${DB.history.length}件）`),
+      h('div',{class:'row'}, DB.history.length?h('button',{class:'btn small', onclick:()=>download(`起案記録_${today()}.csv`, toCSV([['記録日時','件名','ひな形','案件区分','金額','決裁者','回付先'], ...DB.history.map(x=>[fmtTs(x.at), x.subject, x.tplName, x.cat, x.amount, x.approver, x.route])]), 'text/csv;charset=utf-8')},'CSVで保存（起案台帳）'):null,
+        DB.history.length?h('button',{class:'btn small danger', onclick:async()=>{ if(!await ask(`起案記録（${DB.history.length}件）をすべて削除しますか？`,{ok:'すべて削除', danger:true})) return; DB.history=[]; saveDB(); render(); }},'すべて削除'):null)),
+    h('p',{class:'hint'},'「複製して作る」で、同じ内容から次の稟議を作れます（最大300件まで残ります）。'),
+    h('div',{class:'row'}, inp), box);
+}
+function histRow(x){
+  return h('div',{class:'hist'},
+    h('div',{class:'tx'}, h('b',{}, x.subject||'（件名なし）'),
+      h('div',{class:'muted', style:'font-size:12.5px'}, `${fmtTs(x.at)}　${x.tplName}${x.amount!=null?'　'+yen(x.amount):''}${x.approver?'　決裁：'+x.approver:''}`)),
+    h('div',{class:'row'},
+      h('button',{class:'btn small primary', onclick:()=>dupHist(x)},'複製して作る'),
+      h('button',{class:'btn small', onclick:()=>showHist(x)},'見る'),
+      h('button',{class:'btn ghost small danger', 'aria-label':'削除', onclick:async()=>{ if(!await ask('この記録を削除しますか？',{ok:'削除する', danger:true})) return; DB.history=DB.history.filter(y=>y.id!==x.id); saveDB(); render(); }},'✕')));
+}
+async function dupHist(x){
+  if((Object.values(D.values).some(v=>String(v).trim()) || D.manual) && !await ask('入力中の起案を、この記録の内容で置き換えますか？',{ok:'置き換える'})) return;
+  const keep={drafter:D.drafter, dept:D.dept};
+  if(getTpl(x.tplId)){ D=Object.assign(newDraft(x.tplId), keep, {values:{...x.values}, cat:x.cat, critId:x.critId&&getRow(x.critId)?x.critId:''}); }
+  else { D=Object.assign(newDraft(null), keep, {cat:x.cat, critId:x.critId&&getRow(x.critId)?x.critId:'', manual:{subject:x.subject, body:x.text}}); toast('ひな形が見つからないため、本文を直接直す形で開きました'); }
+  saveDraft(); go('draft'); toast('複製しました。変わるところだけ直してください');
+}
+function showHist(x){
+  const prev=DB.history.find(y=>y!==x && y.tplId===x.tplId && y.at<x.at);
+  modal(close=>[h('h2',{}, x.subject||'（件名なし）'),
+    h('p',{class:'hint'}, `${fmtTs(x.at)}　${x.tplName}　${x.route?'回付先：'+x.route:''}`),
+    h('div',{class:'preview'}, x.text),
+    prev?h('details',{class:'more'}, h('summary',{}, `1つ前の同じひな形の起案（${fmtTs(prev.at)}）との違い`), diffView(prev.text, x.text)):null,
+    h('div',{class:'row', style:'justify-content:flex-end;margin-top:14px'},
+      h('button',{class:'btn', onclick:()=>copyText(`${x.subject}\n\n${x.text}`,'件名と本文をコピーしました')},'コピー'),
+      h('button',{class:'btn', onclick:()=>{ close(); dupHist(x); }},'複製して作る'),
+      h('button',{class:'btn primary', onclick:close},'閉じる'))], null, true);
+}
+
+/* ===== 設定・共有 ===== */
+function exportData(kind, sel=UI.shareSel){
+  const strip=x=>{ const c={...x}; delete c.uses; delete c.last; delete c.pin; return c; };
+  const data={app:'ringi-maker', format:1, kind, version:VERSION, exportedAt:new Date().toISOString()};
+  let name;
+  if(kind==='share'){
+    const s=sel;
+    if(!s.crit && !s.tpl && !s.parts){ toast('書き出すものを選んでください'); return; }
+    if(s.crit) data.criteria={...DB.criteria, rows:DB.criteria.rows.map(strip)};
+    if(s.tpl) data.templates=DB.templates.map(strip);
+    if(s.parts) data.parts=DB.parts;
+    name=`稟議メーカー_共有_${[s.crit&&'基準表',s.tpl&&'ひな形',s.parts&&'部品'].filter(Boolean).join('・')}_${today()}.json`;
+  } else {
+    Object.assign(data,{criteria:DB.criteria, templates:DB.templates, parts:DB.parts, history:DB.history, settings:DB.settings});
+    name=`稟議メーカー_バックアップ_${today()}.json`;
+    DIRTY=false; ssSet(KEY_DIRTY,false);
+  }
+  download(name, JSON.stringify(data,null,1), 'application/json');
+  renderBanner(); toast('書き出しました');
+}
+async function importJSON(file){
+  let data;
+  try{ if(file.size>30*1024*1024) throw new Error(); data=JSON.parse(decodeText(await file.arrayBuffer())); }catch(e){ ask('ファイルを読み込めませんでした（JSON形式ではありません）',{noCancel:true}); return; }
+  if(!data || data.app!=='ringi-maker' || data.format!==1){ ask('かんたん稟議メーカーの共有ファイル・バックアップではありません',{noCancel:true}); return; }
+  const inc=normalizeDB(data);
+  const has={crit:!!data.criteria, tpl:Array.isArray(data.templates), parts:Array.isArray(data.parts), hist:Array.isArray(data.history), set:!!data.settings};
+  const parts=[has.crit&&`決裁基準 ${inc.criteria.rows.length}件`, has.tpl&&`ひな形 ${inc.templates.length}件`, has.parts&&`段落部品 ${inc.parts.length}件`, has.hist&&`起案記録 ${inc.history.length}件`].filter(Boolean);
+  if(!parts.length){ ask('読み込める内容がありませんでした',{noCancel:true}); return; }
+  const mode=await choose(`${data.kind==='backup'?'バックアップ':'共有ファイル'}「${file.name}」\n${parts.join('・')}\n\n「追加」は、今の内容を残したまま加えます（同じものはファイルの内容で上書き）。\n「置き換え」は、ファイルに入っている種類について、今の内容と入れ替えます。`, [['replace','置き換える','danger'],['merge','追加する','primary']], 'ファイルを読み込む');
+  if(!mode) return;
+  const keepUse=(local, x)=>{ const o=local.find(y=>y.id===x.id); if(o){ x.uses=Math.max(o.uses,x.uses); x.last=Math.max(o.last,x.last); x.pin=o.pin||x.pin; } return x; };
+  const merge=(local, incoming, use)=>{ const out=local.slice(); for(const x of incoming){ const i=out.findIndex(y=>y.id===x.id); const v=use?keepUse(local,x):x; if(i>=0) out[i]=v; else out.push(v); } return out; };
+  if(has.crit){
+    if(mode==='replace'){ const local=DB.criteria.rows; DB.criteria={...inc.criteria, rows:inc.criteria.rows.map(x=>keepUse(local,x))}; }
+    else { DB.criteria.rows=merge(DB.criteria.rows, inc.criteria.rows, true); if(!DB.criteria.title) DB.criteria.title=inc.criteria.title; if(!DB.criteria.rows.length) DB.criteria.basis=inc.criteria.basis; }
+  }
+  if(has.tpl) DB.templates = mode==='replace' ? inc.templates.map(x=>keepUse(DB.templates,x)) : merge(DB.templates, inc.templates, true);
+  if(has.parts) DB.parts = mode==='replace' ? inc.parts : merge(DB.parts, inc.parts, false);
+  if(has.hist) DB.history = (mode==='replace' ? inc.history : merge(DB.history, inc.history, false)).sort((a,b)=>b.at-a.at).slice(0,300);
+  if(has.set && data.kind==='backup' && (mode==='replace' || (!DB.settings.drafter && !DB.settings.dept))) DB.settings=inc.settings;
+  if(TE && !getTpl(TE.w.id) && !TE.isNew) TE=null;
+  saveDB(); if(data.kind==='backup'){ DIRTY=false; ssSet(KEY_DIRTY,false); }
+  put(document.getElementById('modal-root'));
+  render(); toast(`読み込みました（${parts.join('・')}）`);
+}
+function openSettings(){
+  const fileIn=h('input',{type:'file', hidden:true, accept:'.json,application/json', onchange:e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importJSON(f); }});
+  const sel=UI.shareSel;
+  modal(close=>{
+    const persistBox=h('div',{});
+    const drawPersist=()=>put(persistBox,
+      ...[['session','このブラウザに保存しない（初期設定）','タブを閉じると消えます。続きはファイルに書き出して、次回読み込みます。会社のPC・共用のPCでも安心です'],['local','このブラウザに保存する','次に開いたときも残ります。自分専用のPCで使うときに向いています']].map(([k,l,d])=>
+        h('label',{class:'row', style:'align-items:flex-start;margin:6px 0;flex-wrap:nowrap'}, h('input',{type:'radio', name:'persist', checked:PREF.persist===k, style:'margin-top:6px', onchange:async()=>{ await setPersist(k); drawPersist(); }}), h('span',{}, h('b',{},l), h('br'), h('span',{class:'hint'}, d)))));
+    drawPersist();
+    return [
+      h('h2',{},'⚙ 設定・共有'),
+      h('h3',{style:'margin:14px 0 6px'},'保存のしかた'), persistBox,
+      h('h3',{style:'margin:16px 0 6px'},'起案者の情報'),
+      h('div',{class:'grid3'},
+        h('label',{class:'field'}, h('span',{},'起案者の名前'), h('input',{type:'text', value:DB.settings.drafter, maxlength:'60', oninput:e=>{ DB.settings.drafter=e.target.value; D.drafter=e.target.value; saveDraft(); saveDB(); }})),
+        h('label',{class:'field'}, h('span',{},'部署'), h('input',{type:'text', value:DB.settings.dept, maxlength:'100', oninput:e=>{ DB.settings.dept=e.target.value; D.dept=e.target.value; saveDraft(); saveDB(); }}))),
+      h('h3',{style:'margin:16px 0 6px'},'ほかの人と共有する'),
+      h('p',{class:'hint'},'選んだものをJSONファイルに書き出します。受け取った人は「読み込む」で取り込めます。使った回数・起案記録は入りません。'),
+      h('div',{class:'row'}, ...[['crit','決裁基準表'],['tpl','ひな形'],['parts','段落部品']].map(([k,l])=>h('label',{class:'row', style:'gap:4px'}, h('input',{type:'checkbox', checked:sel[k], onchange:e=>{ sel[k]=e.target.checked; }}), l)),
+        h('button',{class:'btn primary', onclick:()=>exportData('share')},'⬇ 共有用に書き出す')),
+      h('h3',{style:'margin:16px 0 6px'},'バックアップ・読み込み'),
+      h('p',{class:'hint'},'バックアップには、起案記録・使った回数も含めてすべて入ります。'),
+      h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>exportData('backup')},'⬇ バックアップを書き出す'), h('button',{class:'btn', onclick:()=>fileIn.click()},'⬆ 共有ファイル・バックアップを読み込む'), fileIn),
+      h('h3',{style:'margin:16px 0 6px'},'その他'),
+      h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>{ close(); loadSample(true); }},'サンプルを入れる'),
+        h('button',{class:'btn danger', onclick:async()=>{ if(!await ask('決裁基準表・ひな形・段落部品・起案記録をすべて消しますか？\n元に戻せません。',{ok:'すべて消す', danger:true})) return; DB=normalizeDB(null); D=newDraft(null); ssSet(KEY_DRAFT,D); TE=null; IMP=null; saveDB(); DIRTY=false; ssSet(KEY_DIRTY,false); put(document.getElementById('modal-root')); go('draft'); toast('すべて消しました'); }},'すべて消す')),
+      h('p',{class:'hint', style:'margin-top:16px'},`かんたん稟議メーカー v${VERSION}`),
+      h('div',{class:'row', style:'justify-content:flex-end'}, h('button',{class:'btn primary', onclick:()=>{ close(); render(); }},'閉じる'))
+    ];
+  }, ()=>render(), true);
+}
+async function setPersist(mode){
+  if(mode===PREF.persist) return;
+  if(mode==='local'){
+    if(!await ask('決裁基準表・ひな形・段落部品・起案記録を、このブラウザに保存します。\n会社のルールで業務データの保存が認められているPCで、自分だけが使う場合に選んでください。',{ok:'保存する'})) return;
+    PREF.persist='local'; lsSet(KEY_PREF,PREF);
+    try{ localStorage.setItem(KEY, JSON.stringify(DB)); sessionStorage.removeItem(KEY); }catch(e){ toast('保存できませんでした'); }
+    DIRTY=false; ssSet(KEY_DIRTY,false); toast('このブラウザに保存する設定にしました');
+  } else {
+    if(!await ask('このブラウザに保存した内容を消して、「保存しない」設定に戻します。\n今の内容は、このタブを閉じるまで使えます。必要なら先にバックアップを書き出してください。',{ok:'保存しない設定にする', danger:true})) return;
+    PREF.persist='session'; lsSet(KEY_PREF,PREF);
+    try{ localStorage.removeItem(KEY); sessionStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){}
+    DIRTY=true; ssSet(KEY_DIRTY,true); toast('保存しない設定にしました');
+  }
+  renderBanner();
+}
+
+/* ===== サンプル（すべて架空） ===== */
+function loadSample(openDraft){
+  const R=(id,cat,band,approver,route,report,clause)=>{ const b=parseRange(band); return normRow({id:'smp-c'+id, cat, min:b.min, max:b.max, minOp:b.minOp, maxOp:b.maxOp, approver, route, report, clause}); };
+  const rows=[
+    R(1,'備品・消耗品の購入','10万円未満','課長',[],[],'職務権限規程 別表 1-(1)'),
+    R(2,'備品・消耗品の購入','10万円以上100万円未満','部長',['経理課長'],[],'職務権限規程 別表 1-(2)'),
+    R(3,'備品・消耗品の購入','100万円以上','本部長',['経理部長'],[],'職務権限規程 別表 1-(3)'),
+    R(4,'業務委託契約','100万円未満','部長',['法務課長'],[],'職務権限規程 別表 2-(1)'),
+    R(5,'業務委託契約','100万円以上1,000万円未満','本部長',['経理部長','法務部長'],[],'職務権限規程 別表 2-(2)'),
+    R(6,'業務委託契約','1,000万円以上','社長',['経理部長','法務部長','担当役員'],['取締役会'],'職務権限規程 別表 2-(3)'),
+    R(7,'ソフトウェア・クラウドの利用','年額50万円未満','部長',['情報システム部長'],[],'職務権限規程 別表 3-(1)'),
+    R(8,'ソフトウェア・クラウドの利用','年額50万円以上','本部長',['情報システム部長','経理部長'],[],'職務権限規程 別表 3-(2)'),
+    R(9,'広告宣伝・販促','300万円未満','部長',['広報部長'],[],'職務権限規程 別表 4-(1)'),
+    R(10,'広告宣伝・販促','300万円以上','本部長',['広報部長','経理部長'],[],'職務権限規程 別表 4-(2)'),
+    R(11,'寄付・協賛','金額によらない','社長',['総務部長','経理部長'],['取締役会'],'職務権限規程 別表 5')
+  ];
+  const tpls=[
+    {id:'smp-t1', name:'業務委託契約の締結', cat:'業務委託契約', subject:'{{委託先}}との業務委託契約締結の件',
+     body:'1. 目的\n{{目的}}\n\n2. 契約の内容\n・委託先：{{委託先}}\n・委託内容：{{委託内容}}\n・契約期間：{{開始日}}〜{{終了日}}\n・契約金額：{{契約金額}}（税抜）／{{契約金額|税込}}（税込）\n・支払条件：{{支払条件}}\n\n3. 選定理由\n{{選定理由}}\n\n4. 予算\n{{予算}}\n\n5. 決裁基準\n{{決裁基準}}\n（回付先：{{回付先}}）\n\n以上',
+     fields:{委託先:{type:'text',hint:'正式な会社名'}, 目的:{type:'long'}, 委託内容:{type:'text',hint:'例：経費精算の入力代行'}, 開始日:{type:'date'}, 終了日:{type:'date'}, 契約金額:{type:'money',tax:'ex',hint:'契約期間の総額'}, 支払条件:{type:'select',options:'月末締め翌月末払い、検収後一括払い、着手時50%・完了時50%'}, 選定理由:{type:'long'}, 予算:{type:'select',options:'今年度予算に計上済み、予算外（予備費から充当）'}},
+     amountField:'契約金額', checks:['見積書（2社以上の相見積もり）','契約書案（法務確認済み）','取引先の確認（反社会的勢力チェック）']},
+    {id:'smp-t2', name:'備品の購入', cat:'備品・消耗品の購入', subject:'{{品名}}購入の件',
+     body:'1. 目的\n{{目的}}\n\n2. 購入の内容\n・品名：{{品名}}\n・数量：{{数量}}\n・金額：{{購入金額}}（税抜）／{{購入金額|税込}}（税込）\n・購入先：{{購入先}}\n・納期：{{納期}}\n\n3. 予算\n{{予算}}\n\n4. 決裁基準\n{{決裁基準}}\n（回付先：{{回付先}}）\n\n以上',
+     fields:{品名:{type:'text'}, 数量:{type:'text',def:'1式'}, 購入金額:{type:'money',tax:'ex'}, 購入先:{type:'text'}, 納期:{type:'date'}, 目的:{type:'long'}, 予算:{type:'select',options:'今年度予算に計上済み、予算外（予備費から充当）'}},
+     amountField:'購入金額', checks:['見積書']},
+    {id:'smp-t3', name:'クラウドサービスの契約・更新', cat:'ソフトウェア・クラウドの利用', subject:'{{サービス名}}の利用契約（{{契約区分}}）の件',
+     body:'1. 目的\n{{目的}}\n\n2. 契約の内容\n・サービス名：{{サービス名}}（提供：{{提供会社}}）\n・契約区分：{{契約区分}}\n・利用人数：{{利用人数}}\n・利用開始日：{{利用開始日}}\n・年額：{{年額}}（税抜）／{{年額|税込}}（税込）\n\n3. 比較・検討した内容\n{{比較した内容}}\n\n4. 情報セキュリティ\n{{セキュリティの確認}}\n\n5. 決裁基準\n{{決裁基準}}\n（回付先：{{回付先}}）\n\n以上',
+     fields:{サービス名:{type:'text'}, 提供会社:{type:'text'}, 契約区分:{type:'select',options:'新規、更新、プラン変更'}, 利用人数:{type:'text',def:'10名'}, 利用開始日:{type:'date'}, 年額:{type:'money',tax:'ex'}, 目的:{type:'long'}, 比較した内容:{type:'long'}, セキュリティの確認:{type:'select',options:'情報システム部の確認済み、情報システム部が確認中'}},
+     amountField:'年額', checks:['見積書','サービスの利用規約','情報システム部のチェックシート']}
+  ].map(normTpl);
+  const parts=[
+    {id:'smp-p1', kind:'目的', title:'作業の外部委託による効率化', text:'現在社内で行っている{{委託内容}}を外部に委託し、担当者の作業時間を減らして、本来の業務に充てることを目的とする。'},
+    {id:'smp-p2', kind:'目的', title:'老朽化した備品の入れ替え', text:'導入から年数がたち故障が増えているため、入れ替えて業務が止まるリスクをなくすことを目的とする。'},
+    {id:'smp-p3', kind:'選定理由', title:'相見積もりの結果', text:'2社から見積もりを取り比較した結果、価格・実績・対応体制の面で最も優れていたため、{{委託先}}を選定した。'},
+    {id:'smp-p4', kind:'選定理由', title:'過去の取引実績', text:'{{委託先}}とは過去にも取引実績があり、当社の業務を理解しているため、立ち上げの負担が小さい。'},
+    {id:'smp-p5', kind:'リスク・対策', title:'情報の取り扱い', text:'委託先とは秘密保持契約を結び、個人情報を含むデータは提供しない。'}
+  ].map(normPart);
+  const up=(arr,items)=>{ for(const x of items){ const i=arr.findIndex(y=>y.id===x.id); if(i<0) arr.push(x); } };
+  if(!DB.criteria.rows.length){ DB.criteria.title='職務権限規程 別表（サンプル・架空）'; }
+  up(DB.criteria.rows, rows); up(DB.templates, tpls); up(DB.parts, parts);
+  if(!DB.settings.drafter){ DB.settings.drafter='山田 花子（サンプル）'; DB.settings.dept='総務部'; }
+  saveDB();
+  if(openDraft){
+    D=Object.assign(newDraft('smp-t1'), {values:{委託先:'みどり事務サービス株式会社（架空）', 目的:'現在社内で行っている経費精算の入力作業を外部に委託し、担当者の作業時間を減らして、本来の業務に充てることを目的とする。', 委託内容:'経費精算の入力代行', 開始日:'2027-01-01', 終了日:'2027-12-31', 契約金額:'360万', 支払条件:'月末締め翌月末払い', 予算:'今年度予算に計上済み'}});
+    ssSet(KEY_DRAFT,D); go('draft');
+  } else render();
+  toast('サンプル（架空のデータ）を入れました');
+}
+
+/* ===== 起動 ===== */
+document.getElementById('logo').addEventListener('click',()=>go('draft'));
+document.getElementById('btn-settings').addEventListener('click',openSettings);
+(function setupDrop(){
+  let depth=0; const has=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+  document.addEventListener('dragenter',e=>{ if(!has(e)) return; e.preventDefault(); depth++; document.body.classList.add('dragging'); });
+  document.addEventListener('dragover',e=>{ if(has(e)) e.preventDefault(); });
+  document.addEventListener('dragleave',()=>{ depth=Math.max(0,depth-1); if(!depth) document.body.classList.remove('dragging'); });
+  document.addEventListener('drop',e=>{ if(!has(e)) return; e.preventDefault(); depth=0; document.body.classList.remove('dragging'); const f=e.dataTransfer.files[0]; if(!f) return;
+    if(/\.json$/i.test(f.name)) importJSON(f); else startImport(f); });
+})();
+window.addEventListener('beforeunload',e=>{ if(PREF.persist!=='local' && DIRTY && hasData()){ e.preventDefault(); e.returnValue=''; } });
+const foot=document.getElementById('foot');
+foot.append(`かんたん稟議メーカー v${VERSION}　外部通信なし・入力した内容はどこにも送信しません`);
+if(PROMO.url && /^https:\/\//.test(PROMO.url)) foot.append('　', h('a',{href:PROMO.url, target:'_blank', rel:'noopener noreferrer'}, PROMO.label));
+render();
+})();
+</script>
+</body>
+</html>
