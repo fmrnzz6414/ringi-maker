@@ -6,7 +6,7 @@
 
 ## ▶ 使ってみる
 
-https://YOUR-NAME.github.io/ringi-maker/
+https://fmrnzz6414.github.io/ringi-maker/
 
 ## できること
 
@@ -75,4 +75,4 @@ https://YOUR-NAME.github.io/ringi-maker/
 
 ## 作者
 
-YOUR-NAME
+fmrnzz6414
